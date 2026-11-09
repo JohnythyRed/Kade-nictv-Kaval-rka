@@ -1,16 +1,16 @@
 <%- include('partials/head') %>
 
-<section class="page-hero">
+<section class="page-hero" data-word="Kontakt">
   <div class="container">
-    <p class="eyebrow">Kontakt</p>
-    <h1>Kde nás najdete</h1>
-    <p class="lead">Pár kroků od tramvajové zastávky Kavalírka.</p>
+    <p class="eyebrow" data-reveal>Kontakt</p>
+    <h1 data-split>Kde nás <em>najdete</em></h1>
+    <p class="lead" data-reveal style="--d:.5s">Pár kroků od tramvajové zastávky Kavalírka.</p>
   </div>
 </section>
 
 <section class="section section-light">
   <div class="container contact-grid">
-    <div>
+    <div data-reveal="left">
       <div class="contact-block">
         <h3>Adresa</h3>
         <p><%= salon.contact.street %><br><%= salon.contact.city %></p>
@@ -23,11 +23,12 @@
       </div>
       <div class="contact-block">
         <h3>Otevírací doba</h3>
+        <%- include('partials/open-status') %>
         <%- include('partials/hours') %>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-reveal="right">
       <h2>Napište nám</h2>
       <% if (sent) { %>
         <div class="alert alert-success">Děkujeme, zpráva byla odeslána. Ozveme se vám co nejdříve.</div>
@@ -43,15 +44,21 @@
         </div>
         <label>Zpráva<textarea name="message" required rows="5" maxlength="3000"><%= values.message || '' %></textarea></label>
         <label class="hp" aria-hidden="true">Web<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="btn btn-dark" type="submit">Odeslat zprávu</button>
+        <p class="muted small">Odesláním souhlasíte se <a href="/ochrana-osobnich-udaju" class="link-gold">zpracováním osobních údajů</a> za účelem odpovědi.</p>
+        <button class="btn btn-dark magnetic" type="submit">Odeslat zprávu <span class="arrow">→</span></button>
       </form>
     </div>
   </div>
 </section>
 
-<section class="map">
-  <iframe title="Mapa – <%= salon.name %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-    src="https://www.google.com/maps?q=<%= encodeURIComponent(salon.contact.mapQuery) %>&output=embed"></iframe>
+<section class="map" data-map-src="https://www.google.com/maps?q=<%= encodeURIComponent(salon.contact.mapQuery) %>&output=embed">
+  <div class="map-consent">
+    <div>
+      <svg class="map-pin" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44S9 30 9 19a15 15 0 0 1 30 0c0 11-15 25-15 25z"/><circle cx="24" cy="19" r="5"/></svg>
+      <button type="button" class="btn btn-gold" data-load-map>Zobrazit mapu</button>
+      <p>Mapa se načte ze služby Google Maps, která může ukládat cookies.</p>
+    </div>
+  </div>
 </section>
 
 <%- include('partials/foot') %>

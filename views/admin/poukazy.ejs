@@ -1,0 +1,28 @@
+<%- include('_head') %>
+<div class="admin-toolbar"><h1>Dárkové poukazy</h1></div>
+<% if (!orders.length) { %><p class="muted">Zatím žádné objednávky.</p><% } else { %>
+  <table class="admin-table">
+    <thead><tr><th>Kód</th><th>Hodnota</th><th>Objednává</th><th>Pro / věnování</th><th>Předání</th><th>Stav</th><th></th></tr></thead>
+    <tbody>
+      <% orders.forEach((o) => { %>
+        <tr>
+          <td class="nowrap"><strong><%= o.code %></strong><div class="small muted"><%= new Date(o.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' }) %></div></td>
+          <td class="nowrap"><%= o.amount.toLocaleString('cs-CZ') %> Kč</td>
+          <td><%= o.buyer_name %><div class="small"><a href="tel:<%= o.buyer_phone.replace(/\s/g, '') %>"><%= o.buyer_phone %></a> · <a href="mailto:<%= o.buyer_email %>"><%= o.buyer_email %></a></div><% if (o.note) { %><div class="small muted"><%= o.note %></div><% } %></td>
+          <td class="small"><%= o.recipient || '' %><% if (o.dedication) { %><div class="muted">„<%= o.dedication %>“</div><% } %></td>
+          <td class="small"><%= o.delivery === 'email' ? 'E-mailem' : 'V salonu' %></td>
+          <td>
+            <form method="post" action="/admin/poukazy/<%= o.id %>/stav">
+              <select name="status" onchange="this.form.submit()" style="padding:6px;border:1px solid #ddd3c3;font:inherit;background:#fff">
+                <% Object.entries(VOUCHER_STATUS).forEach(([k, label]) => { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= label %></option><% }) %>
+              </select>
+              <noscript><button class="linklike">Uložit</button></noscript>
+            </form>
+          </td>
+          <td><a class="link-gold" href="/admin/poukazy/<%= o.id %>/tisk" target="_blank">Tisk / PDF</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('_foot') %>

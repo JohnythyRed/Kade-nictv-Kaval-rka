@@ -1,5 +1,7 @@
 // =====================================================================
-//  KONFIGURACE SALONU – zde se upravují všechny údaje zobrazené na webu
+//  VÝCHOZÍ OBSAH WEBU
+//  Tyto hodnoty se použijí při prvním spuštění. Poté lze obsah upravovat
+//  přímo v administraci (/admin/obsah) – uložené změny mají přednost.
 // =====================================================================
 
 module.exports = {
@@ -33,7 +35,7 @@ module.exports = {
   },
 
   booking: {
-    slotStepMinutes: 15,   // po kolika minutách se nabízejí začátky termínů
+    slotStepMinutes: 30,   // po kolika minutách se nabízejí začátky termínů
     minLeadHours: 2,       // nejdříve kolik hodin dopředu lze rezervovat
     maxDaysAhead: 60,      // jak daleko dopředu lze rezervovat
     cancelUntilHours: 12,  // do kolika hodin před termínem může zákazník sám zrušit
@@ -101,9 +103,55 @@ module.exports = {
     ],
   },
 
-  // Galerie – obrázky vložte do public/img/galerie/ a doplňte sem.
+  // Galerie – fotky se nahrávají v administraci.
   // Pokud je seznam prázdný, zobrazí se elegantní zástupné dlaždice.
   gallery: [
-    // { src: '/img/galerie/1.jpg', alt: 'Balayage na dlouhých vlasech' },
+    // { src: '/uploads/galerie/1.jpg', alt: 'Balayage na dlouhých vlasech' },
   ],
+
+  // Proměny před/po – dvojice fotek (nahrávají se v administraci).
+  beforeAfter: [
+    // { before: '/uploads/pred-po/1a.jpg', after: '/uploads/pred-po/1b.jpg', label: 'Balayage' },
+  ],
+
+  // ⚠️ UKÁZKOVÉ ODPOVĚDI – upravte podle skutečných pravidel salonu.
+  faq: [
+    {
+      q: 'Jak se připravit na barvení?',
+      a: 'Ideálně přijďte s vlasy umytými 1–2 dny předem, bez stylingových přípravků. Pokud jste v posledních měsících barvila doma nebo jinde, dejte mi prosím vědět – pomůže to vybrat správný postup.',
+    },
+    {
+      q: 'Mohu termín zrušit nebo přesunout?',
+      a: 'Ano. Rezervaci můžete zrušit přes odkaz v potvrzovacím e-mailu nejpozději 12 hodin předem. Později prosím zavolejte – rádi najdeme jiný termín.',
+    },
+    {
+      q: 'Proč jsou u některých služeb ceny „od“?',
+      a: 'Cena barvení a melíru závisí na délce a hustotě vlasů a na množství použitého materiálu. Přesnou cenu vám ráda řeknu předem při konzultaci.',
+    },
+    {
+      q: 'Jak se k vám dostanu?',
+      a: 'Salon najdete na adrese Musílkova 967/2, pár kroků od tramvajové zastávky Kavalírka. V okolí je možné parkovat na ulici.',
+    },
+    {
+      q: 'Jaké platby přijímáte?',
+      a: 'Platit můžete v hotovosti. Ostatní možnosti platby vám ráda sdělím na místě.',
+    },
+    {
+      q: 'Prodáváte dárkové poukazy?',
+      a: 'Ano! Poukaz na libovolnou částku si můžete objednat online na stránce Dárkové poukazy a vyzvednout v salonu nebo nechat poslat e-mailem.',
+    },
+  ],
+
+  vouchers: {
+    amounts: [500, 1000, 1500, 2000],
+    minCustom: 300,
+    validityMonths: 6,
+    info: 'Po odeslání objednávky vás budeme kontaktovat ohledně platby. Poukaz pak vyzvednete v salonu, nebo vám ho pošleme e-mailem jako elegantní PDF k vytištění.',
+  },
+
+  // Provozovatel – zobrazuje se na stránce Ochrana osobních údajů.
+  legal: {
+    operator: '', // ⚠️ doplňte jméno / firmu provozovatele
+    ico: '',      // ⚠️ doplňte IČO
+  },
 };

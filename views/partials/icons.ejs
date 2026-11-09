@@ -1,0 +1,10 @@
+<%# Lineární ikony – kreslí se animací (pathLength=1). Parametr: name %>
+<% if (name === 'heart') { %>
+  <svg class="feature-icon draw" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 41C10 31 5 23 5 16.5A9.5 9.5 0 0 1 24 12a9.5 9.5 0 0 1 19 4.5C43 23 38 31 24 41z"/><path pathLength="1" d="M15 17.5a4 4 0 0 1 4-4"/></svg>
+<% } else if (name === 'tag') { %>
+  <svg class="feature-icon draw" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5 25 25 5h17v17L22 42z"/><circle pathLength="1" cx="34" cy="13" r="3"/><path pathLength="1" d="M17 27l7 7M21 23l7 7"/></svg>
+<% } else if (name === 'pin') { %>
+  <svg class="feature-icon draw" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 44S9 30 9 19a15 15 0 0 1 30 0c0 11-15 25-15 25z"/><circle pathLength="1" cx="24" cy="19" r="5"/></svg>
+<% } else if (name === 'scissors') { %>
+  <svg class="feature-icon draw" viewBox="0 0 48 48" aria-hidden="true"><circle pathLength="1" cx="11" cy="37" r="6"/><circle pathLength="1" cx="11" cy="11" r="6"/><path pathLength="1" d="M16 14l27 21M16 34l27-21"/></svg>
+<% } %>

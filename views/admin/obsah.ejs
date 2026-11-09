@@ -1,0 +1,279 @@
+<%- include('_head') %>
+<div class="admin-toolbar"><h1>Obsah webu</h1></div>
+<p class="muted small">Změny se na webu projeví hned po uložení. Každá sekce se ukládá zvlášť.</p>
+
+<nav class="content-nav">
+  <a href="#kontakt">Kontakt</a><a href="#hodiny">Otevírací doba</a><a href="#rezervace">Rezervace</a>
+  <a href="#cenik">Ceník</a><a href="#texty">O nás</a><a href="#recenze">Recenze</a><a href="#faq">FAQ</a>
+  <a href="#poukazy">Poukazy</a><a href="#galerie">Galerie</a><a href="#pred-po">Před/po</a>
+</nav>
+
+<!-- ============ Kontakt ============ -->
+<section class="card content-section" id="kontakt">
+  <h2>Kontakt a základní údaje</h2>
+  <form method="post" action="/admin/obsah/kontakt" class="form">
+    <label>Podtitulek salonu<input name="tagline" value="<%= c.tagline %>"></label>
+    <div class="form-row">
+      <label>Ulice<input name="street" value="<%= c.contact.street %>" required></label>
+      <label>PSČ a město<input name="city" value="<%= c.contact.city %>" required></label>
+    </div>
+    <div class="form-row">
+      <label>Telefon<input name="phone" value="<%= c.contact.phone %>" required></label>
+      <label>E-mail salonu<input type="email" name="email" value="<%= c.contact.email %>" required></label>
+    </div>
+    <label>Hledání v mapě<input name="mapQuery" value="<%= c.contact.mapQuery %>"></label>
+    <div class="form-row">
+      <label>Instagram (odkaz)<input name="instagram" value="<%= c.contact.social.instagram %>" placeholder="https://instagram.com/…"></label>
+      <label>Facebook (odkaz)<input name="facebook" value="<%= c.contact.social.facebook %>" placeholder="https://facebook.com/…"></label>
+    </div>
+    <div class="form-row">
+      <label>Hodnocení na Google<input name="ratingValue" value="<%= c.rating.value %>"></label>
+      <label>Počet recenzí<input type="number" name="ratingCount" value="<%= c.rating.count %>"></label>
+    </div>
+    <label>Odkaz na recenze<input name="ratingUrl" value="<%= c.rating.url %>"></label>
+    <div class="form-row">
+      <label>Provozovatel (jméno/firma)<input name="operator" value="<%= c.legal.operator %>"></label>
+      <label>IČO<input name="ico" value="<%= c.legal.ico %>"></label>
+    </div>
+    <button class="btn btn-dark">Uložit kontakt</button>
+  </form>
+</section>
+
+<!-- ============ Otevírací doba ============ -->
+<section class="card content-section" id="hodiny">
+  <h2>Otevírací doba</h2>
+  <form method="post" action="/admin/obsah/hodiny" class="form">
+    <table class="hours-edit">
+      <% [1, 2, 3, 4, 5, 6, 0].forEach((d) => { const h = c.openingHours[d]; %>
+        <tr>
+          <th><%= t.DAY_NAMES[d] %></th>
+          <td><input type="time" name="hours[<%= d %>][open]" value="<%= h ? h.open : '08:00' %>"></td>
+          <td>–</td>
+          <td><input type="time" name="hours[<%= d %>][close]" value="<%= h ? h.close : '18:00' %>"></td>
+          <td><label class="checkbox" style="margin:0"><input type="checkbox" name="hours[<%= d %>][closed]" value="1" <%= h ? '' : 'checked' %>> zavřeno</label></td>
+        </tr>
+      <% }) %>
+    </table>
+    <br><button class="btn btn-dark">Uložit otevírací dobu</button>
+  </form>
+</section>
+
+<!-- ============ Rezervace ============ -->
+<section class="card content-section" id="rezervace">
+  <h2>Nastavení rezervací</h2>
+  <form method="post" action="/admin/obsah/rezervace" class="form">
+    <div class="form-row">
+      <label>Interval začátků termínů
+        <select name="slotStepMinutes">
+          <% [15, 30, 60].forEach((m) => { %><option value="<%= m %>" <%= c.booking.slotStepMinutes === m ? 'selected' : '' %>>po <%= m %> minutách</option><% }) %>
+        </select>
+      </label>
+      <label>Nejdříve hodin předem<input type="number" name="minLeadHours" min="0" max="72" value="<%= c.booking.minLeadHours %>"></label>
+    </div>
+    <div class="form-row">
+      <label>Nejdéle dní dopředu<input type="number" name="maxDaysAhead" min="7" max="365" value="<%= c.booking.maxDaysAhead %>"></label>
+      <label>Zrušení nejpozději hodin předem<input type="number" name="cancelUntilHours" min="0" max="168" value="<%= c.booking.cancelUntilHours %>"></label>
+    </div>
+    <button class="btn btn-dark">Uložit nastavení</button>
+  </form>
+</section>
+
+<!-- ============ Ceník ============ -->
+<section class="card content-section" id="cenik">
+  <h2>Ceník a služby</h2>
+  <p class="muted small">Délka služby určuje, jaké volné termíny se zákaznicím nabídnou. Zaškrtnutím „od“ se u ceny zobrazí „od 1 200 Kč“.</p>
+  <form method="post" action="/admin/obsah/cenik" class="form">
+    <div id="categories">
+      <% c.serviceCategories.forEach((cat, ci) => { %>
+        <div class="cat-block" data-row>
+          <button type="button" class="modal-close" data-remove-row aria-label="Odstranit kategorii">×</button>
+          <label>Kategorie<input name="categories[<%= ci %>][name]" value="<%= cat.name %>" required></label>
+          <div data-list>
+            <% cat.services.forEach((s, si) => { const p = `categories[${ci}][services][${si}]`; %>
+              <div class="repeater-row" data-row>
+                <input type="hidden" name="<%= p %>[id]" value="<%= s.id %>">
+                <div class="row-grid">
+                  <label>Služba<input name="<%= p %>[name]" value="<%= s.name %>" required></label>
+                  <label>Cena (Kč)<input type="number" name="<%= p %>[price]" value="<%= s.price %>" min="0" required></label>
+                  <label>Délka (min)<input type="number" name="<%= p %>[duration]" value="<%= s.duration %>" min="5" step="5" required></label>
+                  <label class="checkbox"><input type="checkbox" name="<%= p %>[priceFrom]" value="1" <%= s.priceFrom ? 'checked' : '' %>> od</label>
+                </div>
+                <button type="button" class="remove-row" data-remove-row aria-label="Odstranit">×</button>
+              </div>
+            <% }) %>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost add-row" style="color:var(--text)" data-add="tpl-service" data-prefix="categories[<%= ci %>][services]">+ Přidat službu</button>
+        </div>
+      <% }) %>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost add-row" style="color:var(--text)" data-add="tpl-category" data-target="#categories" data-prefix="categories">+ Přidat kategorii</button>
+    <br><button class="btn btn-dark">Uložit ceník</button>
+  </form>
+  <template id="tpl-service">
+    <div class="repeater-row" data-row>
+      <div class="row-grid">
+        <label>Služba<input name="__p__[name]" required></label>
+        <label>Cena (Kč)<input type="number" name="__p__[price]" min="0" required></label>
+        <label>Délka (min)<input type="number" name="__p__[duration]" value="60" min="5" step="5" required></label>
+        <label class="checkbox"><input type="checkbox" name="__p__[priceFrom]" value="1"> od</label>
+      </div>
+      <button type="button" class="remove-row" data-remove-row aria-label="Odstranit">×</button>
+    </div>
+  </template>
+  <template id="tpl-category">
+    <div class="cat-block" data-row>
+      <button type="button" class="modal-close" data-remove-row aria-label="Odstranit kategorii">×</button>
+      <label>Kategorie<input name="__p__[name]" required></label>
+      <div data-list></div>
+      <button type="button" class="btn btn-sm btn-ghost add-row" style="color:var(--text)" data-add="tpl-service" data-prefix="__p__[services]">+ Přidat službu</button>
+    </div>
+  </template>
+</section>
+
+<!-- ============ Texty ============ -->
+<section class="card content-section" id="texty">
+  <h2>Stránka O nás</h2>
+  <form method="post" action="/admin/obsah/texty" class="form">
+    <label>Text (odstavce oddělte prázdným řádkem)<textarea name="paragraphs" rows="10"><%= c.about.paragraphs.join('\n\n') %></textarea></label>
+    <p class="muted small">Přednosti salonu (zobrazují se na úvodní stránce):</p>
+    <div id="highlights">
+      <% c.about.highlights.forEach((h, i) => { %>
+        <div class="repeater-row" data-row>
+          <div class="form-row">
+            <label>Nadpis<input name="highlights[<%= i %>][title]" value="<%= h.title %>"></label>
+            <label>Text<input name="highlights[<%= i %>][text]" value="<%= h.text %>"></label>
+          </div>
+          <button type="button" class="remove-row" data-remove-row>×</button>
+        </div>
+      <% }) %>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost add-row" style="color:var(--text)" data-add="tpl-highlight" data-target="#highlights" data-prefix="highlights">+ Přidat přednost</button>
+    <br><button class="btn btn-dark">Uložit texty</button>
+  </form>
+  <template id="tpl-highlight">
+    <div class="repeater-row" data-row>
+      <div class="form-row"><label>Nadpis<input name="__p__[title]"></label><label>Text<input name="__p__[text]"></label></div>
+      <button type="button" class="remove-row" data-remove-row>×</button>
+    </div>
+  </template>
+</section>
+
+<!-- ============ Recenze ============ -->
+<section class="card content-section" id="recenze">
+  <h2>Recenze</h2>
+  <form method="post" action="/admin/obsah/recenze" class="form">
+    <div id="reviews">
+      <% c.reviews.forEach((r, i) => { %>
+        <div class="repeater-row" data-row>
+          <div class="form-row">
+            <label>Autor<input name="reviews[<%= i %>][author]" value="<%= r.author %>"></label>
+            <label>Hvězdičky<select name="reviews[<%= i %>][stars]"><% [5, 4, 3, 2, 1].forEach((n) => { %><option <%= r.stars === n ? 'selected' : '' %>><%= n %></option><% }) %></select></label>
+          </div>
+          <label>Text<textarea name="reviews[<%= i %>][text]" rows="2"><%= r.text %></textarea></label>
+          <button type="button" class="remove-row" data-remove-row>×</button>
+        </div>
+      <% }) %>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost add-row" style="color:var(--text)" data-add="tpl-review" data-target="#reviews" data-prefix="reviews">+ Přidat recenzi</button>
+    <br><button class="btn btn-dark">Uložit recenze</button>
+  </form>
+  <template id="tpl-review">
+    <div class="repeater-row" data-row>
+      <div class="form-row"><label>Autor<input name="__p__[author]"></label>
+        <label>Hvězdičky<select name="__p__[stars]"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></div>
+      <label>Text<textarea name="__p__[text]" rows="2"></textarea></label>
+      <button type="button" class="remove-row" data-remove-row>×</button>
+    </div>
+  </template>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="card content-section" id="faq">
+  <h2>Časté dotazy</h2>
+  <form method="post" action="/admin/obsah/faq" class="form">
+    <div id="faqs">
+      <% c.faq.forEach((f, i) => { %>
+        <div class="repeater-row" data-row>
+          <label>Otázka<input name="faq[<%= i %>][q]" value="<%= f.q %>"></label>
+          <label>Odpověď<textarea name="faq[<%= i %>][a]" rows="3"><%= f.a %></textarea></label>
+          <button type="button" class="remove-row" data-remove-row>×</button>
+        </div>
+      <% }) %>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost add-row" style="color:var(--text)" data-add="tpl-faq" data-target="#faqs" data-prefix="faq">+ Přidat otázku</button>
+    <br><button class="btn btn-dark">Uložit dotazy</button>
+  </form>
+  <template id="tpl-faq">
+    <div class="repeater-row" data-row>
+      <label>Otázka<input name="__p__[q]"></label>
+      <label>Odpověď<textarea name="__p__[a]" rows="3"></textarea></label>
+      <button type="button" class="remove-row" data-remove-row>×</button>
+    </div>
+  </template>
+</section>
+
+<!-- ============ Poukazy ============ -->
+<section class="card content-section" id="poukazy">
+  <h2>Dárkové poukazy</h2>
+  <form method="post" action="/admin/obsah/poukazy" class="form">
+    <label>Nabízené hodnoty (Kč, oddělené čárkou)<input name="amounts" value="<%= c.vouchers.amounts.join(', ') %>"></label>
+    <div class="form-row">
+      <label>Minimální vlastní částka (Kč)<input type="number" name="minCustom" value="<%= c.vouchers.minCustom %>"></label>
+      <label>Platnost (měsíců)<input type="number" name="validityMonths" value="<%= c.vouchers.validityMonths %>"></label>
+    </div>
+    <label>Informace pro zákaznice<textarea name="info" rows="3"><%= c.vouchers.info %></textarea></label>
+    <button class="btn btn-dark">Uložit poukazy</button>
+  </form>
+</section>
+
+<!-- ============ Galerie ============ -->
+<section class="card content-section" id="galerie">
+  <h2>Galerie</h2>
+  <form method="post" action="/admin/obsah/galerie/nahrat" enctype="multipart/form-data" class="form">
+    <div class="form-row">
+      <label>Fotky (JPG, PNG, WebP – lze vybrat více)<input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></label>
+      <label>Popis <span class="optional">(nepovinné)</span><input name="alt" placeholder="Např. Balayage na dlouhých vlasech"></label>
+    </div>
+    <button class="btn btn-dark">Nahrát fotky</button>
+  </form>
+  <% if (c.gallery.length) { %>
+    <form method="post" action="/admin/obsah/galerie/upravit">
+      <div class="thumbs">
+        <% c.gallery.forEach((g, i) => { %>
+          <div class="thumb">
+            <img src="<%= g.src %>" alt="">
+            <input type="text" name="items[<%= i %>][alt]" value="<%= g.alt %>" placeholder="Popis">
+            <label class="checkbox"><input type="checkbox" name="items[<%= i %>][remove]" value="1"> smazat</label>
+          </div>
+        <% }) %>
+      </div>
+      <button class="btn btn-sm btn-dark">Uložit popisy / smazat vybrané</button>
+    </form>
+  <% } else { %><p class="muted small" style="margin-top:16px">Galerie je prázdná – na webu se zobrazují zástupné dlaždice.</p><% } %>
+</section>
+
+<!-- ============ Před/po ============ -->
+<section class="card content-section" id="pred-po">
+  <h2>Proměny před / po</h2>
+  <form method="post" action="/admin/obsah/pred-po/nahrat" enctype="multipart/form-data" class="form">
+    <div class="form-row">
+      <label>Fotka PŘED<input type="file" name="before" accept="image/jpeg,image/png,image/webp,image/avif" required></label>
+      <label>Fotka PO<input type="file" name="after" accept="image/jpeg,image/png,image/webp,image/avif" required></label>
+    </div>
+    <label>Popis <span class="optional">(nepovinné)</span><input name="label" placeholder="Např. Balayage + střih"></label>
+    <p class="muted small">Tip: obě fotky foťte ze stejného úhlu a se stejným ořezem – porovnání pak vypadá nejlépe.</p>
+    <button class="btn btn-dark">Přidat proměnu</button>
+  </form>
+  <div class="thumbs">
+    <% c.beforeAfter.forEach((p, i) => { %>
+      <div class="thumb">
+        <div class="ba-thumb"><img src="<%= p.before %>" alt="Před"><img src="<%= p.after %>" alt="Po"></div>
+        <div><%= p.label %></div>
+        <form method="post" action="/admin/obsah/pred-po/<%= i %>/smazat" onsubmit="return confirm('Smazat tuto proměnu?')"><button class="linklike danger">Smazat</button></form>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<script src="/js/admin.js" defer></script>
+<%- include('_foot') %>

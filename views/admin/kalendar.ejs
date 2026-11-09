@@ -1,0 +1,77 @@
+<%- include('_head') %>
+<% const PX = 1.2; const hourPx = 60 * PX; const height = (endMin - startMin) * PX; const back = `/admin/kalendar?tyden=${monday}`; %>
+
+<div class="admin-toolbar">
+  <div class="wk-nav">
+    <a href="/admin/kalendar?tyden=<%= prev %>" aria-label="Předchozí týden">‹</a>
+    <a href="/admin/kalendar" class="today-link">Dnes</a>
+    <a href="/admin/kalendar?tyden=<%= next %>" aria-label="Další týden">›</a>
+    <span class="wk-range"><%= rangeText %></span>
+  </div>
+  <button type="button" class="btn btn-sm btn-dark" data-open-add>+ Nová rezervace</button>
+</div>
+<% if (!smtp) { %><div class="alert alert-warn">E-maily nejsou nastavené (chybí SMTP) – potvrzení a připomínky zákaznicím se zatím neodesílají.</div><% } %>
+<p class="muted small">Kliknutím do volného místa přidáte rezervaci, kliknutím na rezervaci zobrazíte detail.</p>
+
+<div class="wk-scroll">
+  <div class="wk" style="--hour:<%= hourPx %>px">
+    <div class="wk-head"></div>
+    <% days.forEach((d) => { %>
+      <div class="wk-head <%= d.isToday ? 'today' : '' %>"><small><%= d.label %></small><strong><%= d.dayNum %>. <%= d.month %>.</strong></div>
+    <% }) %>
+
+    <div class="wk-times" style="height:<%= height %>px">
+      <% for (let m = startMin; m < endMin; m += 60) { %><span style="top:<%= (m - startMin) * PX %>px"><%= t.fromMinutes(m) %></span><% } %>
+    </div>
+    <% days.forEach((d) => { %>
+      <div class="wk-col <%= d.open === null ? 'closed' : '' %> <%= d.blocked ? 'blocked' : '' %>" style="height:<%= height %>px"
+           data-date="<%= d.date %>" data-start="<%= startMin %>" data-px="<%= PX %>" <% if (d.blocked) { %>data-blocked="<%= d.blocked %>"<% } %>>
+        <% if (d.open !== null) { %>
+          <% if (d.open > startMin) { %><div class="off" style="top:0;height:<%= (d.open - startMin) * PX %>px"></div><% } %>
+          <% if (d.close < endMin) { %><div class="off" style="top:<%= (d.close - startMin) * PX %>px;bottom:0"></div><% } %>
+        <% } %>
+        <div class="wk-ghost"></div>
+        <% if (d.isToday && nowMin > startMin && nowMin < endMin) { %><div class="wk-now" style="top:<%= (nowMin - startMin) * PX %>px"></div><% } %>
+        <% d.items.forEach((b) => { %>
+          <button type="button" class="wk-ev <%= b.source === 'admin' ? 'admin-src' : '' %>"
+            style="top:<%= (b.start_min - startMin) * PX %>px;height:<%= Math.max(22, (b.end_min - b.start_min) * PX - 2) %>px"
+            data-booking='<%= JSON.stringify({ id: b.id, name: b.name, phone: b.phone, email: b.email, service: b.service_name, when: `${b.dateText}, ${b.timeText}`, note: b.note, key: b.customerKey, price: b.price }) %>'>
+            <strong><%= b.startText %> <%= b.name %></strong><%= b.service_name %>
+          </button>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<dialog class="modal" id="add-modal">
+  <div class="card">
+    <button class="modal-close" data-close aria-label="Zavřít">×</button>
+    <h2>Nová rezervace</h2>
+    <%- include('_booking-form', { backUrl: back, dateValue: today }) %>
+  </div>
+</dialog>
+
+<dialog class="modal" id="detail-modal">
+  <div class="card">
+    <button class="modal-close" data-close aria-label="Zavřít">×</button>
+    <h2 id="d-name"></h2>
+    <dl class="details" style="margin:16px 0">
+      <dt>Služba</dt><dd id="d-service"></dd>
+      <dt>Termín</dt><dd id="d-when"></dd>
+      <dt>Telefon</dt><dd id="d-phone"></dd>
+      <dt>E-mail</dt><dd id="d-email"></dd>
+      <dt>Poznámka</dt><dd id="d-note"></dd>
+    </dl>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-sm btn-dark" id="d-card" href="#">Karta zákaznice</a>
+      <form method="post" id="d-cancel" onsubmit="return confirm('Opravdu zrušit tuto rezervaci?')">
+        <input type="hidden" name="back" value="<%= back %>">
+        <button class="btn btn-sm btn-ghost" style="color:var(--danger);border-color:var(--danger)">Zrušit rezervaci</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script src="/js/admin.js" defer></script>
+<%- include('_foot') %>

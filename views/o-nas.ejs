@@ -1,19 +1,20 @@
 <%- include('partials/head') %>
 
-<section class="page-hero">
+<section class="page-hero" data-word="O nás">
   <div class="container">
-    <p class="eyebrow">O nás</p>
-    <h1>Malý salon s&nbsp;velkou péčí</h1>
+    <p class="eyebrow" data-reveal>O nás</p>
+    <h1 data-split>Malý salon s&nbsp;<em>velkou péčí</em></h1>
   </div>
 </section>
 
 <section class="section section-light">
   <div class="container about-grid">
-    <div class="about-text">
+    <div class="about-text" data-reveal="left">
       <% salon.about.paragraphs.forEach((p) => { %><p><%= p %></p><% }) %>
-      <a href="/rezervace" class="btn btn-dark">Objednat se</a>
+      <a href="/rezervace" class="btn btn-dark magnetic">Objednat se <span class="arrow">→</span></a>
     </div>
-    <div class="about-visual" aria-hidden="true">
+    <div class="about-visual" data-reveal="right" aria-hidden="true">
+      <div class="outline" data-parallax="0.06"></div>
       <div class="about-frame"><span>Kavalírka</span></div>
     </div>
   </div>
@@ -21,24 +22,24 @@
 
 <section class="section" id="recenze">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <p class="eyebrow">Recenze</p>
-      <h2>Hodnocení zákaznic</h2>
+      <h2 data-split>Hodnocení <em>zákaznic</em></h2>
       <a href="<%= salon.rating.url %>" target="_blank" rel="noopener" class="rating-summary">
-        <span class="rating-big"><%= salon.rating.value.toLocaleString('cs-CZ') %></span>
+        <span class="rating-big" data-count="<%= salon.rating.value %>" data-decimals="1"><%= salon.rating.value.toLocaleString('cs-CZ') %></span>
         <span><%- include('partials/stars', { n: salon.rating.value }) %><br><%= salon.rating.count %> recenzí na Google</span>
       </a>
     </div>
     <div class="reviews">
-      <% salon.reviews.forEach((r) => { %>
-        <figure class="review">
+      <% salon.reviews.forEach((r, i) => { %>
+        <figure class="review" data-reveal style="--d:<%= (i % 3) * 0.12 %>s">
           <%- include('partials/stars', { n: r.stars }) %>
           <blockquote>„<%= r.text %>“</blockquote>
           <figcaption><%= r.author %></figcaption>
         </figure>
       <% }) %>
     </div>
-    <div class="center"><a href="<%= salon.rating.url %>" target="_blank" rel="noopener" class="link-gold">Všechny recenze na Google →</a></div>
+    <div class="center" data-reveal><a href="<%= salon.rating.url %>" target="_blank" rel="noopener" class="link-gold">Všechny recenze na Google →</a></div>
   </div>
 </section>
 

@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+
+<section class="page-hero" data-word="GDPR">
+  <div class="container">
+    <p class="eyebrow" data-reveal>Právní informace</p>
+    <h1 data-split>Ochrana osobních <em>údajů</em></h1>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container narrow legal" data-reveal>
+    <h2>Kdo údaje zpracovává</h2>
+    <p>Správcem osobních údajů je <strong><%= salon.legal.operator || salon.name %></strong><% if (salon.legal.ico) { %>, IČO <%= salon.legal.ico %><% } %>,
+      provozovna <%= salon.contact.street %>, <%= salon.contact.city %>, e-mail <a class="link-gold" href="mailto:<%= salon.contact.email %>"><%= salon.contact.email %></a>, telefon <%= salon.contact.phone %>.</p>
+
+    <h2>Jaké údaje a proč</h2>
+    <ul>
+      <li><strong>Online rezervace</strong> – jméno, e-mail, telefon, zvolená služba, termín a případná poznámka. Údaje potřebujeme k vyřízení rezervace, zaslání potvrzení a připomínky (plnění smlouvy).</li>
+      <li><strong>Kontaktní formulář</strong> – jméno, e-mail, případně telefon a text zprávy, abychom vám mohli odpovědět.</li>
+      <li><strong>Dárkové poukazy</strong> – jméno, e-mail a telefon objednatele, text poukazu; slouží k vyřízení objednávky.</li>
+      <li><strong>Historie návštěv</strong> – k vašim rezervacím si můžeme poznamenat informace důležité pro péči o vaše vlasy (např. použitou barvu), abychom příště navázali.</li>
+    </ul>
+
+    <h2>Jak dlouho</h2>
+    <p>Údaje uchováváme po dobu nezbytnou k danému účelu, nejdéle 3 roky od poslední návštěvy či kontaktu, pokud nám zákon neukládá jinak.</p>
+
+    <h2>Komu je předáváme</h2>
+    <p>Údaje nepředáváme třetím stranám pro marketing. Zpracovávají je pouze poskytovatelé, kteří zajišťují provoz webu a e-mailu (hosting, e-mailová služba).</p>
+
+    <h2>Cookies</h2>
+    <p>Web používá pouze nezbytné technické cookies (přihlášení do administrace). Písma jsou načítána přímo z našeho serveru. Mapa Google se načte až po kliknutí na tlačítko „Zobrazit mapu“ – teprve poté může společnost Google ukládat své cookies.</p>
+
+    <h2>Vaše práva</h2>
+    <p>Máte právo na přístup ke svým údajům, jejich opravu nebo výmaz, omezení zpracování, přenositelnost a právo vznést námitku. Stačí nám napsat na uvedený e-mail. Máte také právo podat stížnost u Úřadu pro ochranu osobních údajů (<a class="link-gold" href="https://uoou.gov.cz" target="_blank" rel="noopener">uoou.gov.cz</a>).</p>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

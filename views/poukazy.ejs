@@ -1,0 +1,73 @@
+<%- include('partials/head') %>
+<% const v = salon.vouchers; const selAmount = values.amount || String(v.amounts[1] || v.amounts[0]); %>
+
+<section class="page-hero" data-word="Dárek">
+  <div class="container">
+    <p class="eyebrow" data-reveal>Dárkové poukazy</p>
+    <h1 data-split>Darujte <em>krásu</em></h1>
+    <p class="lead" data-reveal style="--d:.5s">Poukaz na libovolnou částku – k narozeninám, Vánocům nebo jen tak pro radost. Platnost <%= v.validityMonths %> měsíců.</p>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container voucher-grid">
+    <div class="voucher-preview" data-reveal="left">
+      <div class="voucher-card" id="voucher-card" data-tilt-card>
+        <div class="vc-top">
+          <span class="vc-label">Dárkový poukaz</span>
+          <span class="vc-brand">Kavalírka</span>
+        </div>
+        <div>
+          <div class="vc-amount" id="vc-amount">1 000 Kč</div>
+          <div class="vc-for" id="vc-for"></div>
+          <div class="vc-ded" id="vc-ded"></div>
+        </div>
+        <div class="vc-top">
+          <span class="vc-code">KAV-••••-••••</span>
+          <span class="vc-code">platnost <%= v.validityMonths %> měs.</span>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:28px"><%= v.info %></p>
+    </div>
+
+    <div class="card" data-reveal="right">
+      <h2>Objednat poukaz</h2>
+      <% if (errors.length) { %>
+        <div class="alert alert-error"><% errors.forEach((e) => { %><div><%= e %></div><% }) %></div>
+      <% } %>
+      <form method="post" action="/poukazy" class="form" id="voucher-form">
+        <label style="margin-bottom:4px">Hodnota poukazu</label>
+        <div class="amount-options">
+          <% v.amounts.forEach((a) => { %>
+            <label class="amount-option"><input type="radio" name="amount" value="<%= a %>" <%= selAmount === String(a) ? 'checked' : '' %>><span><%= a.toLocaleString('cs-CZ') %> Kč</span></label>
+          <% }) %>
+          <label class="amount-option"><input type="radio" name="amount" value="custom" <%= selAmount === 'custom' ? 'checked' : '' %>><span>Jiná částka</span></label>
+        </div>
+        <label class="custom-amount" <%= selAmount === 'custom' ? '' : 'hidden' %>>Vlastní částka (Kč)<input type="number" name="customAmount" min="<%= v.minCustom %>" max="50000" step="100" value="<%= values.customAmount || '' %>" placeholder="min. <%= v.minCustom %> Kč"></label>
+
+        <label>Pro koho <span class="optional">(nepovinné)</span><input name="recipient" maxlength="80" value="<%= values.recipient || '' %>" placeholder="Např. Pro maminku"></label>
+        <label>Věnování <span class="optional">(nepovinné)</span><textarea name="dedication" rows="2" maxlength="160" placeholder="Krátký text na poukaz"><%= values.dedication || '' %></textarea></label>
+
+        <label style="margin-bottom:8px">Předání</label>
+        <div class="radio-row">
+          <label class="radio-card"><input type="radio" name="delivery" value="salon" <%= values.delivery !== 'email' ? 'checked' : '' %>><span><strong>Vyzvednu v salonu</strong><small>Tištěný poukaz v obálce</small></span></label>
+          <label class="radio-card"><input type="radio" name="delivery" value="email" <%= values.delivery === 'email' ? 'checked' : '' %>><span><strong>Poslat e-mailem</strong><small>PDF k vytištění</small></span></label>
+        </div>
+
+        <label>Vaše jméno<input name="name" required maxlength="100" value="<%= values.name || '' %>" autocomplete="name"></label>
+        <div class="form-row">
+          <label>E-mail<input type="email" name="email" required maxlength="150" value="<%= values.email || '' %>" autocomplete="email"></label>
+          <label>Telefon<input type="tel" name="phone" required maxlength="30" value="<%= values.phone || '' %>" autocomplete="tel"></label>
+        </div>
+        <label>Poznámka <span class="optional">(nepovinné)</span><textarea name="note" rows="2" maxlength="500"><%= values.note || '' %></textarea></label>
+        <label class="hp" aria-hidden="true">Web<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="checkbox"><input type="checkbox" name="consent" value="1" required>
+          <span>Souhlasím se <a href="/ochrana-osobnich-udaju">zpracováním osobních údajů</a> za účelem vyřízení objednávky.</span></label>
+        <button class="btn btn-dark btn-block magnetic" type="submit">Odeslat objednávku <span class="arrow">→</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script src="/js/poukazy.js" defer></script>
+<%- include('partials/foot') %>

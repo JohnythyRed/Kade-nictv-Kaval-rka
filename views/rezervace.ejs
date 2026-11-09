@@ -1,16 +1,20 @@
 <%- include('partials/head') %>
 
-<section class="page-hero">
+<section class="page-hero" data-word="Termín">
   <div class="container">
-    <p class="eyebrow">Online rezervace</p>
-    <h1>Rezervace termínu</h1>
-    <p class="lead">Vyberte službu, den a čas. Potvrzení vám přijde e-mailem.</p>
+    <p class="eyebrow" data-reveal>Online rezervace</p>
+    <h1 data-split>Rezervace <em>termínu</em></h1>
+    <p class="lead" data-reveal style="--d:.5s">Vyberte službu, den a čas. Potvrzení vám přijde e-mailem.</p>
   </div>
 </section>
 
 <section class="section section-light">
   <div class="container booking">
     <noscript><div class="alert alert-error">Rezervace vyžaduje zapnutý JavaScript. Případně nám zavolejte na <%= salon.contact.phone %>.</div></noscript>
+
+    <ol class="steps-bar" id="steps-bar" aria-hidden="true">
+      <li class="current">Služba</li><li>Den</li><li>Čas</li><li>Údaje</li>
+    </ol>
 
     <% if (errors.length) { %>
       <div class="alert alert-error"><% errors.forEach((e) => { %><div><%= e %></div><% }) %></div>
@@ -29,8 +33,11 @@
                 <label class="svc-option">
                   <input type="radio" name="serviceId" value="<%= s.id %>" data-duration="<%= s.duration %>" <%= values.serviceId === s.id ? 'checked' : '' %> required>
                   <span class="svc-body">
-                    <span class="svc-name"><%= s.name %></span>
-                    <span class="svc-meta"><%= s.duration %> min · <%= formatPrice(s) %></span>
+                    <span>
+                      <span class="svc-name"><%= s.name %></span>
+                      <span class="svc-meta"><%= formatDuration(s.duration) %> · <%= formatPrice(s) %></span>
+                    </span>
+                    <span class="svc-check" aria-hidden="true"></span>
                   </span>
                 </label>
               <% }) %>
@@ -40,28 +47,40 @@
       </fieldset>
 
       <fieldset class="step" id="step-date" disabled>
-        <legend><span class="step-num">2</span> Vyberte den</legend>
-        <div class="calendar" id="calendar">
-          <div class="cal-head">
-            <button type="button" class="cal-nav" data-dir="-1" aria-label="Předchozí měsíc">‹</button>
-            <span class="cal-title"></span>
-            <button type="button" class="cal-nav" data-dir="1" aria-label="Další měsíc">›</button>
+        <legend><span class="step-num">2</span> Vyberte den a čas</legend>
+        <div class="date-time">
+          <div>
+            <div class="calendar" id="calendar">
+              <div class="cal-head">
+                <button type="button" class="cal-nav" data-dir="-1" aria-label="Předchozí měsíc">‹</button>
+                <span class="cal-title" aria-live="polite"></span>
+                <button type="button" class="cal-nav" data-dir="1" aria-label="Další měsíc">›</button>
+              </div>
+              <div class="cal-grid" role="grid"></div>
+            </div>
+            <p class="muted small step-hint">Nejdříve vyberte službu.</p>
           </div>
-          <div class="cal-grid" role="grid"></div>
-        </div>
-        <p class="muted small step-hint">Nejdříve vyberte službu.</p>
-      </fieldset>
 
-      <fieldset class="step" id="step-time" disabled>
-        <legend><span class="step-num">3</span> Vyberte čas</legend>
-        <div class="slots" id="slots"><p class="muted small">Nejdříve vyberte den.</p></div>
+          <div class="drum-wrap" id="step-time">
+            <div class="drum-labels"><span>Hodina</span><span></span><span>Minuty</span></div>
+            <div class="drum-picker">
+              <div class="drum-band" aria-hidden="true"></div>
+              <div class="drum" id="drum-hour" tabindex="0" role="listbox" aria-label="Hodina"><div class="drum-cyl"></div></div>
+              <span class="drum-colon" aria-hidden="true">:</span>
+              <div class="drum" id="drum-minute" tabindex="0" role="listbox" aria-label="Minuty"><div class="drum-cyl"></div></div>
+              <div class="drum-empty" id="drum-empty">Nejdříve vyberte den v kalendáři.</div>
+            </div>
+            <div class="drum-readout" aria-live="polite"><span class="big" id="drum-time">--:--</span><small id="drum-range"></small></div>
+            <p class="drum-hint">Točte prstem, myší nebo šipkami</p>
+          </div>
+        </div>
       </fieldset>
 
       <input type="hidden" name="date" id="input-date">
       <input type="hidden" name="time" id="input-time">
 
       <fieldset class="step" id="step-contact" disabled>
-        <legend><span class="step-num">4</span> Vaše údaje</legend>
+        <legend><span class="step-num">3</span> Vaše údaje</legend>
         <div class="summary" id="summary" hidden></div>
         <label>Jméno a příjmení<input name="name" required maxlength="100" value="<%= values.name || '' %>" autocomplete="name"></label>
         <div class="form-row">
@@ -71,13 +90,14 @@
         <label>Poznámka <span class="optional">(nepovinné)</span><textarea name="note" rows="3" maxlength="500" placeholder="Např. délka vlasů, přání ohledně barvy…"><%= values.note || '' %></textarea></label>
         <label class="hp" aria-hidden="true">Web<input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="checkbox"><input type="checkbox" name="consent" value="1" required>
-          <span>Souhlasím se zpracováním osobních údajů za účelem vyřízení rezervace.</span></label>
-        <button class="btn btn-dark btn-block" type="submit">Závazně rezervovat</button>
-        <p class="muted small">Termín lze zrušit nejpozději <%= salon.booking.cancelUntilHours %> hodin předem přes odkaz v e-mailu nebo telefonicky.</p>
+          <span>Souhlasím se <a href="/ochrana-osobnich-udaju" target="_blank">zpracováním osobních údajů</a> za účelem vyřízení rezervace.</span></label>
+        <button class="btn btn-dark btn-block magnetic" type="submit">Závazně rezervovat <span class="arrow">→</span></button>
+        <p class="muted small" style="margin-top:14px">Termín lze zrušit nejpozději <%= salon.booking.cancelUntilHours %> hodin předem přes odkaz v e-mailu nebo telefonicky.</p>
       </fieldset>
     </form>
   </div>
 </section>
 
+<script src="/js/drum.js" defer></script>
 <script src="/js/rezervace.js" defer></script>
 <%- include('partials/foot') %>

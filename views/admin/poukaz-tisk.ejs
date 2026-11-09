@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Poukaz <%= order.code %></title>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    @page { size: A5 landscape; margin: 0; }
+    body { background: #e9e3d8; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+    .voucher-card { width: min(820px, 100%); animation: none; }
+    .voucher-card::after { display: none; }
+    .print-bar { text-align: center; margin-top: 24px; color: var(--text); }
+    .print-bar p { font-size: .9rem; }
+    @media print {
+      body { background: none; padding: 0; min-height: 0; }
+      .voucher-card { width: 210mm; height: 148mm; aspect-ratio: auto; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="voucher-card">
+      <div class="vc-top">
+        <span class="vc-label">Dárkový poukaz</span>
+        <span class="vc-brand"><%= salon.name %></span>
+      </div>
+      <div>
+        <div class="vc-amount"><%= order.amount.toLocaleString('cs-CZ') %> Kč</div>
+        <div class="vc-for"><%= order.recipient || '' %></div>
+        <div class="vc-ded"><%= order.dedication ? `„${order.dedication}“` : '' %></div>
+      </div>
+      <div class="vc-top">
+        <span class="vc-code"><%= order.code %></span>
+        <span class="vc-code">Platnost do <%= validUntil %> · <%= salon.contact.street %>, Praha 5 · <%= salon.contact.phone %></span>
+      </div>
+    </div>
+    <div class="print-bar">
+      <button class="btn btn-dark" onclick="window.print()">Vytisknout / uložit jako PDF</button>
+      <p>V dialogu tisku zvolte „Uložit jako PDF“ a zapněte „Grafika na pozadí“.</p>
+    </div>
+  </div>
+</body>
+</html>

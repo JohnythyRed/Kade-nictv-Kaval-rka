@@ -1,19 +1,42 @@
 <%- include('partials/head') %>
 
-<section class="page-hero">
+<section class="page-hero" data-word="Galerie">
   <div class="container">
-    <p class="eyebrow">Galerie</p>
-    <h1>Naše práce</h1>
-    <p class="lead">Ukázky střihů, barev a účesů z našeho salonu.</p>
+    <p class="eyebrow" data-reveal>Galerie</p>
+    <h1 data-split>Naše <em>práce</em></h1>
+    <p class="lead" data-reveal style="--d:.5s">Proměny, střihy, barvy a účesy z našeho salonu.</p>
   </div>
 </section>
 
 <section class="section section-light">
   <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Před a po</p>
+      <h2>Proměny</h2>
+      <p class="lead">Posuňte jezdcem doleva a doprava.</p>
+    </div>
+    <div class="ba-list">
+      <% if (salon.beforeAfter.length) { %>
+        <% salon.beforeAfter.forEach((item, i) => { %>
+          <div data-reveal style="--d:<%= (i % 3) * 0.12 %>s"><%- include('partials/ba', { item }) %></div>
+        <% }) %>
+      <% } else { %>
+        <div data-reveal><%- include('partials/ba', { item: null }) %></div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-light" style="padding-top:0">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Fotogalerie</p>
+      <h2>Ze salonu</h2>
+    </div>
     <% if (salon.gallery.length) { %>
       <div class="gallery">
-        <% salon.gallery.forEach((img) => { %>
-          <a href="<%= img.src %>" class="gallery-item" data-lightbox>
+        <% salon.gallery.forEach((img, i) => { %>
+          <a href="<%= img.src %>" class="gallery-item" data-lightbox data-reveal="zoom" style="--d:<%= (i % 3) * 0.1 %>s">
             <img src="<%= img.src %>" alt="<%= img.alt %>" loading="lazy">
           </a>
         <% }) %>
@@ -21,7 +44,7 @@
     <% } else { %>
       <div class="gallery">
         <% ['Střih', 'Barvení', 'Melír', 'Balayage', 'Společenský účes', 'Salon'].forEach((label, i) => { %>
-          <div class="gallery-item placeholder ph-<%= i % 3 %>"><span><%= label %></span></div>
+          <div class="gallery-item placeholder ph-<%= i % 3 %>" data-reveal="zoom" style="--d:<%= (i % 3) * 0.1 %>s"><div class="ph-shimmer"></div><span><%= label %></span></div>
         <% }) %>
       </div>
       <p class="center muted small">Fotografie připravujeme.</p>

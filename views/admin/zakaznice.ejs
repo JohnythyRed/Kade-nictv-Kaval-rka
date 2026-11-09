@@ -1,0 +1,26 @@
+<%- include('_head') %>
+<div class="admin-toolbar">
+  <h1>Zákaznice</h1>
+  <form method="get" class="inline-form">
+    <input type="search" name="q" value="<%= q %>" placeholder="Jméno, telefon nebo e-mail" autofocus>
+    <button class="btn btn-sm btn-dark">Hledat</button>
+  </form>
+</div>
+<p class="muted small">Karty vznikají automaticky z rezervací (podle telefonu, případně e-mailu).</p>
+<% if (!list.length) { %><p class="muted">Nic nenalezeno.</p><% } else { %>
+  <table class="admin-table">
+    <thead><tr><th>Jméno</th><th>Kontakt</th><th>Návštěv</th><th>Poslední</th><th>Příští</th></tr></thead>
+    <tbody>
+      <% list.forEach((c) => { %>
+        <tr class="clickable">
+          <td><a href="/admin/zakaznice/<%= encodeURIComponent(c.key) %>"><strong><%= c.name %></strong></a></td>
+          <td class="small"><%= c.phone !== '-' ? c.phone : '' %><% if (c.email) { %><br><%= c.email %><% } %></td>
+          <td><%= c.visits %></td>
+          <td class="nowrap"><%= c.last ? t.formatDateCz(c.last, false) : '–' %></td>
+          <td class="nowrap"><%= c.next ? t.formatDateCz(c.next, false) : '–' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('_foot') %>

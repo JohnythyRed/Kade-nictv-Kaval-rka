@@ -1,30 +1,40 @@
   </main>
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div>
-        <div class="footer-logo">Kadeřnictví <em>Kavalírka</em></div>
+      <div data-reveal>
+        <div class="footer-logo">Kadeřnictví<br><em>Kavalírka</em></div>
         <p class="muted"><%= salon.tagline %></p>
+        <%- include('open-status') %>
       </div>
-      <div>
+      <div data-reveal style="--d:.1s">
         <h4>Kontakt</h4>
         <p><%= salon.contact.street %><br><%= salon.contact.city %></p>
         <p><a href="tel:<%= salon.contact.phoneHref %>"><%= salon.contact.phone %></a><br>
           <a href="mailto:<%= salon.contact.email %>"><%= salon.contact.email %></a></p>
       </div>
-      <div>
+      <div data-reveal style="--d:.2s">
         <h4>Otevírací doba</h4>
         <%- include('hours') %>
+      </div>
+      <div data-reveal style="--d:.3s">
+        <h4>Odkazy</h4>
+        <ul class="footer-links">
+          <li><a href="/rezervace">Online rezervace</a></li>
+          <li><a href="/poukazy">Dárkové poukazy</a></li>
+          <li><a href="/caste-dotazy">Časté dotazy</a></li>
+          <% if (salon.contact.social.instagram) { %><li><a href="<%= salon.contact.social.instagram %>" target="_blank" rel="noopener">Instagram</a></li><% } %>
+          <% if (salon.contact.social.facebook) { %><li><a href="<%= salon.contact.social.facebook %>" target="_blank" rel="noopener">Facebook</a></li><% } %>
+        </ul>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>© <%= new Date().getFullYear() %> <%= salon.name %></span>
-      <span>
-        <% if (salon.contact.social.instagram) { %><a href="<%= salon.contact.social.instagram %>" target="_blank" rel="noopener">Instagram</a> · <% } %>
-        <% if (salon.contact.social.facebook) { %><a href="<%= salon.contact.social.facebook %>" target="_blank" rel="noopener">Facebook</a> · <% } %>
-        <a href="/rezervace">Online rezervace</a>
-      </span>
+      <a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a>
     </div>
   </footer>
+  <% if (path !== '/rezervace') { %>
+    <a href="/rezervace" class="btn btn-gold mobile-cta">Rezervovat termín <span class="arrow">→</span></a>
+  <% } %>
   <script src="/js/main.js" defer></script>
 </body>
 </html>

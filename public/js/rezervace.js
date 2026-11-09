@@ -1,18 +1,21 @@
 (() => {
   const form = document.getElementById('booking-form');
-  if (!form) return;
+  if (!form || !window.Drum) return;
 
-  const stepDate = document.getElementById('step-date');
-  const stepTime = document.getElementById('step-time');
-  const stepContact = document.getElementById('step-contact');
+  const $ = (id) => document.getElementById(id);
+  const stepDate = $('step-date');
+  const stepContact = $('step-contact');
+  const stepsBar = $('steps-bar');
   const calTitle = form.querySelector('.cal-title');
   const calGrid = form.querySelector('.cal-grid');
   const navBtns = form.querySelectorAll('.cal-nav');
-  const slotsEl = document.getElementById('slots');
-  const inputDate = document.getElementById('input-date');
-  const inputTime = document.getElementById('input-time');
-  const summary = document.getElementById('summary');
-  const hint = stepDate.querySelector('.step-hint');
+  const hint = form.querySelector('.step-hint');
+  const inputDate = $('input-date');
+  const inputTime = $('input-time');
+  const summary = $('summary');
+  const drumEmpty = $('drum-empty');
+  const drumTime = $('drum-time');
+  const drumRange = $('drum-range');
 
   const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const DOW = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
@@ -21,7 +24,11 @@
   let days = {};
   let today = null;
   let viewYear;
-  let viewMonth; // 0–11
+  let viewMonth;
+  let slots = [];
+  let duration = 0;
+  let hour = null;
+  let minute = null;
   let preselectDate = form.dataset.date || '';
   let preselectTime = form.dataset.time || '';
 
@@ -29,19 +36,71 @@
   const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
   const parse = (s) => s.split('-').map(Number);
   const service = () => form.querySelector('input[name="serviceId"]:checked');
+  const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+  const fromMin = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  const isMobile = () => window.innerWidth < 900;
+  const scrollTo = (el) => { if (isMobile()) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   function formatDate(s) {
     const [y, m, d] = parse(s);
-    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-    return `${DAYS_LONG[wd]} ${d}. ${m}. ${y}`;
+    return `${DAYS_LONG[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d}. ${m}. ${y}`;
   }
 
+  function setStage(stage) {
+    stepsBar.querySelectorAll('li').forEach((li, i) => {
+      li.classList.toggle('done', i < stage);
+      li.classList.toggle('current', i === stage);
+    });
+    stepsBar.style.setProperty('--step-progress', stage / 3);
+  }
+
+  // ---------- Válce ----------
+  const hourDrum = new Drum($('drum-hour'), { onChange: (h) => { hour = h; refreshMinutes(); } });
+  const minuteDrum = new Drum($('drum-minute'), { onChange: (m) => { minute = m; updateTime(); } });
+
+  function refreshMinutes() {
+    minuteDrum.setDisabled((it) => !slots.includes(`${hour}:${it.value}`));
+    updateTime();
+  }
+
+  function updateTime() {
+    const time = hour && minute ? `${hour}:${minute}` : '';
+    if (!time || !slots.includes(time)) return;
+    inputTime.value = time;
+    drumTime.textContent = time;
+    drumRange.textContent = `do ${fromMin(toMin(time) + duration)} · ${duration} min`;
+    const name = service().closest('.svc-option').querySelector('.svc-name').textContent;
+    summary.textContent = `${name} · ${formatDate(inputDate.value)} v ${time}`;
+    summary.hidden = false;
+    stepContact.disabled = false;
+    setStage(3);
+  }
+
+  function showSlots() {
+    if (!slots.length) {
+      drumEmpty.textContent = 'Tento den už je bohužel obsazený. Vyberte prosím jiný.';
+      drumEmpty.hidden = false;
+      return;
+    }
+    drumEmpty.hidden = true;
+    const hours = [...new Set(slots.map((s) => s.slice(0, 2)))];
+    const minutes = [...new Set(slots.map((s) => s.slice(3)))].sort();
+    const want = preselectTime && slots.includes(preselectTime) ? preselectTime : slots[0];
+    preselectTime = '';
+    hour = null;
+    minute = null;
+    minuteDrum.setItems(minutes.map((m) => ({ value: m, label: m })), want.slice(3));
+    hourDrum.setItems(hours.map((h) => ({ value: h, label: h })), want.slice(0, 2));
+  }
+
+  // ---------- Kalendář ----------
   async function loadDays() {
     const svc = service();
     if (!svc) return;
     stepDate.disabled = false;
+    setStage(1);
     hint.textContent = 'Načítám volné dny…';
-    resetTime();
+    resetDate();
     try {
       const res = await fetch(`/api/dny?sluzba=${encodeURIComponent(svc.value)}`);
       const data = await res.json();
@@ -55,15 +114,17 @@
     const anchor = (preselectDate && days[preselectDate]) ? preselectDate : (firstFree || today);
     [viewYear, viewMonth] = parse(anchor);
     viewMonth -= 1;
-    hint.textContent = firstFree ? 'Zvýrazněné dny mají volné termíny.' : 'V nejbližší době bohužel nejsou volné termíny. Zavolejte nám prosím.';
+    hint.textContent = firstFree ? 'Dny se zlatou tečkou mají volné termíny.' : 'V nejbližší době bohužel nejsou volné termíny. Zavolejte nám prosím.';
     renderCalendar();
     if (preselectDate && days[preselectDate]) selectDate(preselectDate);
     preselectDate = '';
   }
 
-  function renderCalendar() {
+  function renderCalendar(dir) {
     calTitle.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
     calGrid.innerHTML = '';
+    calGrid.classList.remove('slide-l', 'slide-r');
+    if (dir) { void calGrid.offsetWidth; calGrid.classList.add(dir < 0 ? 'slide-l' : 'slide-r'); }
     DOW.forEach((d) => {
       const el = document.createElement('div');
       el.className = 'cal-dow';
@@ -71,7 +132,7 @@
       calGrid.appendChild(el);
     });
     const first = new Date(Date.UTC(viewYear, viewMonth, 1));
-    const offset = (first.getUTCDay() + 6) % 7; // pondělí = 0
+    const offset = (first.getUTCDay() + 6) % 7;
     const count = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
     for (let i = 0; i < offset; i++) calGrid.appendChild(document.createElement('div'));
     for (let d = 1; d <= count; d++) {
@@ -80,15 +141,16 @@
       btn.type = 'button';
       btn.className = 'cal-day';
       btn.textContent = d;
+      btn.dataset.date = date;
       if (date === today) btn.classList.add('today');
       if (days[date]) {
         btn.classList.add('available');
+        btn.setAttribute('aria-label', formatDate(date));
         btn.addEventListener('click', () => selectDate(date));
       } else {
         btn.disabled = true;
       }
       if (date === inputDate.value) btn.classList.add('selected');
-      btn.dataset.date = date;
       calGrid.appendChild(btn);
     }
     const keys = Object.keys(days);
@@ -98,64 +160,46 @@
   }
 
   navBtns.forEach((b) => b.addEventListener('click', () => {
-    viewMonth += Number(b.dataset.dir);
+    const dir = Number(b.dataset.dir);
+    viewMonth += dir;
     if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
     if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-    renderCalendar();
+    renderCalendar(dir);
   }));
 
-  function resetTime() {
+  function resetDate() {
     inputDate.value = '';
     inputTime.value = '';
-    stepTime.disabled = true;
+    slots = [];
     stepContact.disabled = true;
     summary.hidden = true;
-    slotsEl.innerHTML = '<p class="muted small">Nejdříve vyberte den.</p>';
+    drumTime.textContent = '--:--';
+    drumRange.textContent = '';
+    drumEmpty.textContent = 'Nejdříve vyberte den v kalendáři.';
+    drumEmpty.hidden = false;
   }
 
   async function selectDate(date) {
     inputDate.value = date;
     inputTime.value = '';
     stepContact.disabled = true;
-    summary.hidden = true;
     calGrid.querySelectorAll('.cal-day').forEach((b) => b.classList.toggle('selected', b.dataset.date === date));
-    stepTime.disabled = false;
-    slotsEl.innerHTML = '<p class="muted small">Načítám…</p>';
+    setStage(2);
+    drumEmpty.textContent = 'Načítám volné časy…';
+    drumEmpty.hidden = false;
     const res = await fetch(`/api/terminy?sluzba=${encodeURIComponent(service().value)}&datum=${date}`);
-    const { slots } = await res.json();
-    slotsEl.innerHTML = '';
-    if (!slots.length) {
-      slotsEl.innerHTML = '<p class="muted small">Tento den už je bohužel obsazený.</p>';
-      return;
-    }
-    slots.forEach((s) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'slot';
-      b.textContent = s;
-      b.addEventListener('click', () => selectTime(s, b));
-      slotsEl.appendChild(b);
-      if (s === preselectTime) selectTime(s, b);
-    });
-    preselectTime = '';
-    if (window.innerWidth < 900) stepTime.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function selectTime(time, btn) {
-    inputTime.value = time;
-    slotsEl.querySelectorAll('.slot').forEach((b) => b.classList.toggle('selected', b === btn));
-    stepContact.disabled = false;
-    const svc = service();
-    const name = svc.closest('.svc-option').querySelector('.svc-name').textContent;
-    summary.textContent = `${name} · ${formatDate(inputDate.value)} v ${time}`;
-    summary.hidden = false;
-    if (window.innerWidth < 900) stepContact.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const data = await res.json();
+    slots = data.slots;
+    duration = data.duration;
+    showSlots();
+    scrollTo($('step-time'));
   }
 
   form.querySelectorAll('input[name="serviceId"]').forEach((r) => r.addEventListener('change', () => {
-    preselectDate = inputDate.value; // zkusit zachovat zvolený den
+    preselectDate = inputDate.value;
+    preselectTime = inputTime.value;
     loadDays();
-    if (window.innerWidth < 900) stepDate.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollTo(stepDate);
   }));
 
   form.addEventListener('submit', (e) => {

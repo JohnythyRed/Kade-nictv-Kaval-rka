@@ -1,0 +1,58 @@
+<%- include('_head') %>
+<p><a href="/admin/zakaznice" class="link-gold">← Všechny zákaznice</a></p>
+<div class="admin-toolbar">
+  <h1><%= c.name %></h1>
+  <div class="small">
+    <% if (c.phone && c.phone !== '-') { %><a class="link-gold" href="tel:<%= c.phone.replace(/\s/g, '') %>"><%= c.phone %></a><% } %>
+    <% if (c.email) { %> · <a class="link-gold" href="mailto:<%= c.email %>"><%= c.email %></a><% } %>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><strong><%= c.visits %></strong><span>Návštěv</span></div>
+  <div class="kpi"><strong><%= c.last ? t.formatDateCz(c.last, false) : '–' %></strong><span>Poslední návštěva</span></div>
+  <div class="kpi"><strong><%= c.next ? t.formatDateCz(c.next, false) : '–' %></strong><span>Příští termín</span></div>
+  <div class="kpi"><strong><%= spent.toLocaleString('cs-CZ') %> Kč</strong><span>Útrata dle ceníku</span></div>
+</div>
+
+<div class="admin-grid">
+  <section>
+    <h2>Historie návštěv</h2>
+    <table class="admin-table">
+      <thead><tr><th>Datum</th><th>Služba</th><th>Poznámka k rezervaci</th><th></th></tr></thead>
+      <tbody>
+        <% bookings.forEach((b) => { %>
+          <tr class="<%= b.status === 'cancelled' ? 'cancelled' : '' %>">
+            <td class="nowrap"><strong><%= t.formatDateCz(b.date, false) %></strong><br><span class="small muted"><%= b.timeText %></span></td>
+            <td><%= b.service_name %><% if (b.price) { %><div class="small muted"><%= b.price.toLocaleString('cs-CZ') %> Kč</div><% } %></td>
+            <td class="small"><%= b.note || '' %></td>
+            <td>
+              <% if (b.status === 'cancelled') { %><span class="badge badge-muted">zrušeno</span>
+              <% } else if (b.date >= today) { %><span class="badge badge-new">nadcházející</span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Poznámky</h2>
+      <p class="muted small">Např. použitá barva a odstín, receptura, alergie, preference.</p>
+      <form method="post" action="/admin/zakaznice/<%= encodeURIComponent(c.key) %>/poznamka" class="form">
+        <label>Nová poznámka<textarea name="text" rows="3" required placeholder="Např. Igora 7-1 + 6 % oxidant, 35 min"></textarea></label>
+        <button class="btn btn-dark btn-block">Uložit poznámku</button>
+      </form>
+      <ul class="notes-list">
+        <% notes.forEach((n) => { %>
+          <li>
+            <div><div class="small muted"><%= new Date(n.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' }) %></div><div class="pre"><%= n.text %></div></div>
+            <form method="post" action="/admin/zakaznice/<%= encodeURIComponent(c.key) %>/poznamka/<%= n.id %>/smazat" onsubmit="return confirm('Smazat poznámku?')"><button class="linklike danger" aria-label="Smazat">×</button></form>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </aside>
+</div>
+<%- include('_foot') %>

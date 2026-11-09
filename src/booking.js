@@ -1,10 +1,10 @@
 const crypto = require('node:crypto');
 const db = require('./db');
-const salon = require('../config/salon');
+const content = require('./content');
 const t = require('./time');
 
-const allServices = salon.serviceCategories.flatMap((c) => c.services);
-const getService = (id) => allServices.find((s) => s.id === id);
+const getService = (id) => content.allServices().find((s) => s.id === id);
+const settings = () => content.get().booking;
 
 function isBlocked(date) {
   return !!db.prepare('SELECT 1 FROM blocked_days WHERE date = ?').get(date);
@@ -18,32 +18,28 @@ function bookingsOn(date) {
 
 function isWithinHorizon(date) {
   const today = t.nowLocal().date;
-  const last = t.addDays(today, salon.booking.maxDaysAhead);
-  return date >= today && date <= last;
+  return date >= today && date <= t.addDays(today, settings().maxDaysAhead);
 }
 
-/**
- * Vrátí volné začátky termínů (v minutách) pro danou službu a den.
- */
+/** Volné začátky termínů (v minutách) pro danou službu a den. */
 function availableSlots(serviceId, date) {
   const service = getService(serviceId);
   if (!service || !t.isValidDate(date)) return [];
-  if (!isWithinHorizon(date)) return [];
-  if (isBlocked(date)) return [];
+  if (!isWithinHorizon(date) || isBlocked(date)) return [];
 
-  const hours = salon.openingHours[t.weekday(date)];
+  const hours = content.get().openingHours[t.weekday(date)];
   if (!hours) return [];
 
   const open = t.toMinutes(hours.open);
   const close = t.toMinutes(hours.close);
-  const step = salon.booking.slotStepMinutes;
+  const step = settings().slotStepMinutes;
   const taken = bookingsOn(date);
-
   const now = t.nowLocal();
-  const earliest = t.absMinutes(now.date, now.minutes) + salon.booking.minLeadHours * 60;
+  const earliest = t.absMinutes(now.date, now.minutes) + settings().minLeadHours * 60;
 
   const slots = [];
-  for (let start = open; start + service.duration <= close; start += step) {
+  // Začátky zarovnané na krok (např. :00 a :30) i při otevírání v „nekulatý“ čas
+  for (let start = Math.ceil(open / step) * step; start + service.duration <= close; start += step) {
     const end = start + service.duration;
     if (t.absMinutes(date, start) < earliest) continue;
     if (taken.some((b) => start < b.end_min && end > b.start_min)) continue;
@@ -56,7 +52,7 @@ function availableSlots(serviceId, date) {
 function availableDays(serviceId) {
   const today = t.nowLocal().date;
   const result = {};
-  for (let i = 0; i <= salon.booking.maxDaysAhead; i++) {
+  for (let i = 0; i <= settings().maxDaysAhead; i++) {
     const date = t.addDays(today, i);
     result[date] = availableSlots(serviceId, date).length > 0;
   }
@@ -109,29 +105,111 @@ function getBookingByToken(token) {
   return db.prepare('SELECT * FROM bookings WHERE token = ?').get(token);
 }
 
-function canCustomerCancel(booking) {
-  if (booking.status !== 'confirmed') return false;
+function minutesUntil(b) {
   const now = t.nowLocal();
-  const diff = t.absMinutes(booking.date, booking.start_min) - t.absMinutes(now.date, now.minutes);
-  return diff >= salon.booking.cancelUntilHours * 60;
+  return t.absMinutes(b.date, b.start_min) - t.absMinutes(now.date, now.minutes);
+}
+
+function canCustomerCancel(b) {
+  return b.status === 'confirmed' && minutesUntil(b) >= settings().cancelUntilHours * 60;
 }
 
 function cancelBooking(id) {
   db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(id);
 }
 
+/** Klíč zákaznice pro kartu: posledních 9 číslic telefonu, jinak e-mail. */
+function customerKey(b) {
+  const digits = String(b.phone || '').replace(/\D/g, '');
+  if (digits.length >= 9) return digits.slice(-9);
+  return b.email ? b.email.toLowerCase() : null;
+}
+
 /** Lidsky čitelný popis termínu. */
-function describe(booking) {
+function describe(b) {
   return {
-    ...booking,
-    dateText: t.formatDateCz(booking.date),
-    timeText: `${t.fromMinutes(booking.start_min)}–${t.fromMinutes(booking.end_min)}`,
-    startText: t.fromMinutes(booking.start_min),
+    ...b,
+    dateText: t.formatDateCz(b.date),
+    timeText: `${t.fromMinutes(b.start_min)}–${t.fromMinutes(b.end_min)}`,
+    startText: t.fromMinutes(b.start_min),
+    customerKey: customerKey(b),
   };
 }
 
+// ---------- Kalendář (.ics, Google) ----------
+
+const compact = (date, min) => `${date.replace(/-/g, '')}T${t.fromMinutes(min).replace(':', '')}00`;
+const icsEscape = (s) => String(s).replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, '\\n');
+
+function calendarEvent(b) {
+  const c = content.get();
+  return {
+    title: `${b.service_name} – ${c.name}`,
+    location: `${c.contact.street}, ${c.contact.city}`,
+    details: `Rezervace v ${c.name}. Telefon: ${c.contact.phone}`,
+  };
+}
+
+function toIcs(b) {
+  const ev = calendarEvent(b);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kadernictvi Kavalirka//Rezervace//CS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Prague',
+    'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT',
+    `UID:booking-${b.id}@kadernictvi-kavalirka`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=Europe/Prague:${compact(b.date, b.start_min)}`,
+    `DTEND;TZID=Europe/Prague:${compact(b.date, b.end_min)}`,
+    `SUMMARY:${icsEscape(ev.title)}`,
+    `LOCATION:${icsEscape(ev.location)}`,
+    `DESCRIPTION:${icsEscape(ev.details)}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(ev.title)}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+}
+
+function googleCalendarUrl(b) {
+  const ev = calendarEvent(b);
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: ev.title,
+    dates: `${compact(b.date, b.start_min)}/${compact(b.date, b.end_min)}`,
+    ctz: 'Europe/Prague',
+    location: ev.location,
+    details: ev.details,
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+// ---------- Připomínky ----------
+
+/** Potvrzené rezervace, kterým je potřeba poslat připomínku (cca 24 h předem). */
+function dueReminders() {
+  const now = t.nowLocal();
+  const rows = db.prepare(`
+    SELECT * FROM bookings
+    WHERE status = 'confirmed' AND reminder_sent = 0 AND email IS NOT NULL AND email != ''
+      AND date BETWEEN ? AND ?
+  `).all(now.date, t.addDays(now.date, 2));
+  return rows.filter((b) => {
+    const until = minutesUntil(b);
+    // Pošle se 24 h předem; rezervace vytvořené méně než 24 h předem připomínku nedostávají.
+    const createdLocal = t.nowLocal(new Date(`${b.created_at.replace(' ', 'T')}Z`));
+    const leadAtCreation = t.absMinutes(b.date, b.start_min) - t.absMinutes(createdLocal.date, createdLocal.minutes);
+    return until > 0 && until <= 24 * 60 && leadAtCreation > 24 * 60;
+  });
+}
+
+function markReminded(id) {
+  db.prepare('UPDATE bookings SET reminder_sent = 1 WHERE id = ?').run(id);
+}
+
 module.exports = {
-  allServices, getService, availableSlots, availableDays, createBooking,
-  getBookingByToken, getBookingById, canCustomerCancel, cancelBooking, describe,
-  BookingError,
+  getService, availableSlots, availableDays, createBooking, getBookingByToken, getBookingById,
+  canCustomerCancel, cancelBooking, describe, customerKey, toIcs, googleCalendarUrl,
+  dueReminders, markReminded, BookingError,
 };

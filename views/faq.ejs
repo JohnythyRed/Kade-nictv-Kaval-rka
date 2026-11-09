@@ -1,0 +1,36 @@
+<%
+  const extraLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: salon.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+%>
+<%- include('partials/head', { extraLd }) %>
+
+<section class="page-hero" data-word="Dotazy">
+  <div class="container">
+    <p class="eyebrow" data-reveal>Časté dotazy</p>
+    <h1 data-split>Máte <em>otázku?</em></h1>
+    <p class="lead" data-reveal style="--d:.5s">Odpovědi na to, na co se zákaznice ptají nejčastěji.</p>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container narrow">
+    <div class="faq-list">
+      <% salon.faq.forEach((f, i) => { %>
+        <details class="faq-item" data-reveal style="--d:<%= i * 0.06 %>s">
+          <summary><span><%= f.q %></span><span class="faq-icon" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p><%= f.a %></p></div>
+        </details>
+      <% }) %>
+    </div>
+    <div class="faq-cta" data-reveal>
+      <p class="lead">Nenašla jste odpověď?</p>
+      <a href="/kontakt" class="btn btn-dark magnetic">Napište nám <span class="arrow">→</span></a>
+      <a href="tel:<%= salon.contact.phoneHref %>" class="btn btn-ghost" style="color:var(--text)">Zavolat <%= salon.contact.phone %></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

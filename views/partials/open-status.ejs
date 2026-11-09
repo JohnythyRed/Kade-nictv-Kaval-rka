@@ -1,0 +1,6 @@
+<%
+  const nowL = t.nowLocal();
+  const hToday = salon.openingHours[t.weekday(nowL.date)];
+  const isOpen = hToday && nowL.minutes >= t.toMinutes(hToday.open) && nowL.minutes < t.toMinutes(hToday.close);
+%>
+<span class="open-status <%= isOpen ? 'is-open' : '' %>"><%= isOpen ? `Právě otevřeno · do ${hToday.close}` : 'Nyní zavřeno' %></span>

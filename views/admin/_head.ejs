@@ -6,17 +6,22 @@
   <meta name="robots" content="noindex">
   <title>Administrace | <%= salon.name %></title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="admin">
   <header class="admin-header">
     <div class="container header-inner">
-      <a href="/admin" class="logo"><span class="logo-mark">K</span><span class="logo-text">Administrace<strong>Kavalírka</strong></span></a>
+      <a href="/admin/kalendar" class="logo"><span class="logo-mark">K</span><span class="logo-text">Administrace<strong>Kavalírka</strong></span></a>
       <% if (typeof loggedIn === 'undefined' || loggedIn) { %>
+        <% const ap = typeof adminPath !== 'undefined' ? adminPath : ''; const is = (p) => (p === '/admin' ? ap === '/admin' || ap === '/admin/' : ap.startsWith(p)) ? 'active' : ''; %>
         <nav class="admin-nav">
-          <a href="/admin">Rezervace</a>
-          <a href="/admin/zpravy">Zprávy</a>
+          <a href="/admin/kalendar" class="<%= is('/admin/kalendar') %>">Kalendář</a>
+          <a href="/admin" class="<%= is('/admin') %>">Seznam</a>
+          <a href="/admin/zakaznice" class="<%= is('/admin/zakaznice') %>">Zákaznice</a>
+          <a href="/admin/poukazy" class="<%= is('/admin/poukazy') %>">Poukazy<% if (newVouchers) { %><span class="count"><%= newVouchers %></span><% } %></a>
+          <a href="/admin/zpravy" class="<%= is('/admin/zpravy') %>">Zprávy<% if (unread) { %><span class="count"><%= unread %></span><% } %></a>
+          <a href="/admin/obsah" class="<%= is('/admin/obsah') %>">Obsah webu</a>
           <a href="/" target="_blank">Web ↗</a>
           <form method="post" action="/admin/odhlaseni"><button class="linklike">Odhlásit</button></form>
         </nav>
@@ -24,3 +29,4 @@
     </div>
   </header>
   <main class="admin-main container">
+    <% if (typeof flash !== 'undefined' && flash) { %><div class="alert <%= flash.startsWith('Chyba') ? 'alert-error' : 'alert-success' %>"><%= flash %></div><% } %>

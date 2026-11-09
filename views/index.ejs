@@ -1,32 +1,58 @@
 <%- include('partials/head') %>
+<% const icons = ['heart', 'tag', 'pin']; %>
 
 <section class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-noise" aria-hidden="true"></div>
   <div class="container hero-inner">
-    <p class="eyebrow">Praha 5 · Košíře</p>
-    <h1>Krása, která<br><em>vám sluší</em></h1>
-    <p class="lead">Dámské kadeřnictví s osobním přístupem. Střihy, barvení, melíry a společenské účesy – v klidu, bez spěchu a za férové ceny.</p>
-    <div class="hero-actions">
-      <a href="/rezervace" class="btn btn-gold">Rezervovat termín</a>
-      <a href="/sluzby" class="btn btn-ghost">Zobrazit ceník</a>
+    <div>
+      <p class="eyebrow" data-reveal style="--d:.1s">Praha 5 · Košíře</p>
+      <h1 data-split>Krása, která<br><em>vám sluší</em></h1>
+      <p class="lead" data-reveal style="--d:.9s">Dámské kadeřnictví s osobním přístupem. Střihy, barvení, melíry a společenské účesy – v klidu, bez spěchu a za férové ceny.</p>
+      <div class="hero-actions" data-reveal style="--d:1.1s">
+        <a href="/rezervace" class="btn btn-gold magnetic">Rezervovat termín <span class="arrow">→</span></a>
+        <a href="/sluzby" class="btn btn-ghost magnetic">Zobrazit ceník</a>
+      </div>
+      <a href="<%= salon.rating.url %>" target="_blank" rel="noopener" class="hero-rating" data-reveal style="--d:1.3s">
+        <%- include('partials/stars', { n: salon.rating.value }) %>
+        <span><strong data-count="<%= salon.rating.value %>" data-decimals="1"><%= salon.rating.value.toLocaleString('cs-CZ') %></strong> z 5 · <span data-count="<%= salon.rating.count %>"><%= salon.rating.count %></span> recenzí na Google</span>
+      </a>
     </div>
-    <a href="<%= salon.rating.url %>" target="_blank" rel="noopener" class="hero-rating">
-      <%- include('partials/stars', { n: salon.rating.value }) %>
-      <span><strong><%= salon.rating.value.toLocaleString('cs-CZ') %></strong> z 5 · <%= salon.rating.count %> recenzí na Google</span>
-    </a>
+    <div class="hero-badge" data-reveal="zoom" style="--d:.6s" data-parallax="-0.12" aria-hidden="true">
+      <svg class="ring" viewBox="0 0 300 300">
+        <defs><path id="ring-path" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"/></defs>
+        <circle cx="150" cy="150" r="146"/>
+        <text><textPath href="#ring-path">Kadeřnictví · Kavalírka · Praha 5 · Košíře · Střih · Barva · Styl ·</textPath></text>
+      </svg>
+      <div class="inner-ring plain"></div>
+      <div class="orbit"><div class="inner-ring" style="inset:0;border:0"></div></div>
+      <span class="mono">K</span>
+    </div>
   </div>
+  <a href="#proc-k-nam" class="scroll-hint" aria-label="Posunout dolů">Objevte<span></span></a>
 </section>
 
-<section class="section">
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <% const words = [...new Set(salon.serviceCategories.flatMap((c) => c.services).map((s) => s.name.replace(/ –.*| \(.*/, '')))].slice(0, 9); %>
+    <% for (let r = 0; r < 2; r++) { words.forEach((w) => { %>
+      <span class="marquee-item"><%= w %></span>
+    <% }) } %>
+  </div>
+</div>
+
+<section class="section" id="proc-k-nam">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <p class="eyebrow">Proč k nám</p>
-      <h2>Péče, na kterou se těšíte</h2>
+      <h2 data-split>Péče, na kterou <em>se těšíte</em></h2>
     </div>
     <div class="features">
       <% salon.about.highlights.forEach((h, i) => { %>
-        <div class="feature">
+        <div class="feature" data-reveal style="--d:<%= i * 0.15 %>s" data-tilt>
           <span class="feature-num">0<%= i + 1 %></span>
+          <%- include('partials/icons', { name: icons[i % icons.length] }) %>
           <h3><%= h.title %></h3>
           <p><%= h.text %></p>
         </div>
@@ -35,16 +61,26 @@
   </div>
 </section>
 
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="stats" data-reveal>
+      <div class="stat"><span class="stat-num" data-count="<%= salon.rating.value %>" data-decimals="1"><%= salon.rating.value.toLocaleString('cs-CZ') %></span><span class="stat-label">Průměrné hodnocení</span></div>
+      <div class="stat"><span class="stat-num" data-count="<%= salon.rating.count %>"><%= salon.rating.count %></span><span class="stat-label">Recenzí na Google</span></div>
+      <div class="stat"><span class="stat-num" data-count="100" data-suffix=" %">100 %</span><span class="stat-label">Osobní přístup</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="section section-light">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <p class="eyebrow">Služby</p>
-      <h2>Oblíbené služby</h2>
+      <h2 data-split>Oblíbené <em>služby</em></h2>
     </div>
     <div class="service-cards">
-      <% salon.serviceCategories.forEach((cat) => { %>
-        <div class="service-card">
-          <h3><%= cat.name %></h3>
+      <% salon.serviceCategories.forEach((cat, i) => { %>
+        <div class="service-card" data-reveal style="--d:<%= i * 0.15 %>s" data-tilt>
+          <h3><%= cat.name %> <small>0<%= i + 1 %></small></h3>
           <ul>
             <% cat.services.slice(0, 3).forEach((s) => { %>
               <li><span><%= s.name %></span><span class="dots"></span><span class="price"><%= formatPrice(s) %></span></li>
@@ -53,17 +89,33 @@
         </div>
       <% }) %>
     </div>
-    <div class="center"><a href="/sluzby" class="btn btn-dark">Kompletní ceník</a></div>
+    <div class="center" data-reveal><a href="/sluzby" class="btn btn-dark magnetic">Kompletní ceník <span class="arrow">→</span></a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div data-reveal="left">
+        <p class="eyebrow">Proměny</p>
+        <h2 data-split>Rozdíl, který <em>uvidíte</em></h2>
+        <p class="lead">Posuňte jezdcem a podívejte se, jak umí správný střih a barva změnit celkový dojem.</p>
+        <a href="/galerie" class="btn btn-ghost magnetic">Celá galerie <span class="arrow">→</span></a>
+      </div>
+      <div data-reveal="right">
+        <%- include('partials/ba', { item: salon.beforeAfter[0] || null }) %>
+      </div>
+    </div>
   </div>
 </section>
 
 <% if (salon.reviews.length) { %>
-<section class="section">
-  <div class="container narrow center">
+<section class="section quote-section" style="padding-top:40px">
+  <div class="container narrow center" data-reveal>
     <p class="eyebrow">Co říkají zákaznice</p>
     <% const r = salon.reviews[0]; %>
     <blockquote class="big-quote">
-      <p>„<%= r.text %>“</p>
+      <p data-split>„<%= r.text %>“</p>
       <footer><%- include('partials/stars', { n: r.stars }) %> <span><%= r.author %></span></footer>
     </blockquote>
     <a href="/o-nas#recenze" class="link-gold">Další recenze →</a>
@@ -71,15 +123,15 @@
 </section>
 <% } %>
 
-<section class="section cta">
+<section class="cta">
   <div class="container cta-inner">
-    <div>
-      <h2>Objednejte se online</h2>
+    <div data-reveal="left">
+      <h2>Objednejte se <em>online</em></h2>
       <p>Vyberte si službu a volný termín – potvrzení vám přijde e-mailem.</p>
     </div>
-    <div class="cta-actions">
-      <a href="/rezervace" class="btn btn-gold">Rezervovat</a>
-      <a href="tel:<%= salon.contact.phoneHref %>" class="btn btn-ghost">Zavolat <%= salon.contact.phone %></a>
+    <div class="cta-actions" data-reveal="right">
+      <a href="/rezervace" class="btn btn-gold magnetic">Rezervovat <span class="arrow">→</span></a>
+      <a href="/poukazy" class="btn btn-ghost magnetic">Darovat poukaz</a>
     </div>
   </div>
 </section>
