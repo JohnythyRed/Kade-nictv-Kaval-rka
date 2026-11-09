@@ -1,0 +1,93 @@
+<%- include('_head') %>
+
+<% if (flash) { %><div class="alert <%= flash.startsWith('Chyba') ? 'alert-error' : 'alert-success' %>"><%= flash %></div><% } %>
+<% if (!smtp) { %><div class="alert alert-warn">E-maily nejsou nastavené (chybí SMTP) – potvrzení zákazníkům se zatím neodesílají.</div><% } %>
+<% if (unread) { %><div class="alert alert-info"><a href="/admin/zpravy">Máte <%= unread %> nepřečtených zpráv z kontaktního formuláře →</a></div><% } %>
+
+<div class="admin-grid">
+  <section>
+    <div class="admin-toolbar">
+      <h1>Rezervace</h1>
+      <form method="get" class="inline-form">
+        <label>Od <input type="date" name="od" value="<%= from %>"></label>
+        <label class="checkbox"><input type="checkbox" name="zrusene" value="1" <%= showCancelled ? 'checked' : '' %>> i zrušené</label>
+        <button class="btn btn-sm btn-dark">Zobrazit</button>
+      </form>
+    </div>
+
+    <% if (!days.length) { %>
+      <p class="muted">Žádné rezervace.</p>
+    <% } %>
+    <% days.forEach((day) => { %>
+      <div class="admin-day">
+        <h2><%= day.dateText %><% if (day.date === today) { %> <span class="badge">dnes</span><% } %></h2>
+        <table class="admin-table">
+          <% day.items.forEach((b) => { %>
+            <tr class="<%= b.status === 'cancelled' ? 'cancelled' : '' %>">
+              <td class="nowrap"><strong><%= b.timeText %></strong></td>
+              <td><%= b.service_name %><% if (b.note) { %><div class="muted small"><%= b.note %></div><% } %></td>
+              <td><%= b.name %><div class="small">
+                <% if (b.phone && b.phone !== '-') { %><a href="tel:<%= b.phone.replace(/\s/g, '') %>"><%= b.phone %></a><% } %>
+                <% if (b.email) { %> · <a href="mailto:<%= b.email %>"><%= b.email %></a><% } %></div></td>
+              <td class="nowrap">
+                <% if (b.status === 'cancelled') { %>
+                  <span class="badge badge-muted">zrušeno</span>
+                <% } else { %>
+                  <% if (b.source === 'admin') { %><span class="badge badge-muted">ručně</span><% } %>
+                  <form method="post" action="/admin/rezervace/<%= b.id %>/zrusit" onsubmit="return confirm('Opravdu zrušit tuto rezervaci?')">
+                    <button class="linklike danger">Zrušit</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </table>
+      </div>
+    <% }) %>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Přidat rezervaci</h2>
+      <p class="muted small">Např. pro zákaznice, které se objednaly telefonicky.</p>
+      <form method="post" action="/admin/rezervace" class="form">
+        <label>Služba
+          <select name="serviceId" required>
+            <% services.forEach((s) => { %><option value="<%= s.id %>"><%= s.name %> (<%= s.duration %> min)</option><% }) %>
+          </select>
+        </label>
+        <div class="form-row">
+          <label>Datum<input type="date" name="date" required value="<%= today %>"></label>
+          <label>Čas<input type="time" name="time" required step="300"></label>
+        </div>
+        <label>Jméno<input name="name" required></label>
+        <label>Telefon<input name="phone" type="tel"></label>
+        <label>Poznámka<input name="note"></label>
+        <button class="btn btn-dark btn-block">Přidat</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Volno / dovolená</h2>
+      <p class="muted small">V zablokované dny nebude možné se online objednat.</p>
+      <form method="post" action="/admin/blokace" class="form">
+        <div class="form-row">
+          <label>Od<input type="date" name="from" required></label>
+          <label>Do<input type="date" name="to"></label>
+        </div>
+        <label>Důvod <span class="optional">(nepovinné)</span><input name="reason" placeholder="Dovolená"></label>
+        <button class="btn btn-dark btn-block">Zablokovat</button>
+      </form>
+      <% if (blocked.length) { %>
+        <ul class="blocked-list">
+          <% blocked.forEach((d) => { %>
+            <li><span><%= t.formatDateCz(d.date) %><% if (d.reason) { %> – <%= d.reason %><% } %></span>
+              <form method="post" action="/admin/blokace/<%= d.date %>/smazat"><button class="linklike danger" aria-label="Odblokovat">×</button></form></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </aside>
+</div>
+
+<%- include('_foot') %>

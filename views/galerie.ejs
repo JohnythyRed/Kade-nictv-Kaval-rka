@@ -1,0 +1,34 @@
+<%- include('partials/head') %>
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Galerie</p>
+    <h1>Naše práce</h1>
+    <p class="lead">Ukázky střihů, barev a účesů z našeho salonu.</p>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container">
+    <% if (salon.gallery.length) { %>
+      <div class="gallery">
+        <% salon.gallery.forEach((img) => { %>
+          <a href="<%= img.src %>" class="gallery-item" data-lightbox>
+            <img src="<%= img.src %>" alt="<%= img.alt %>" loading="lazy">
+          </a>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="gallery">
+        <% ['Střih', 'Barvení', 'Melír', 'Balayage', 'Společenský účes', 'Salon'].forEach((label, i) => { %>
+          <div class="gallery-item placeholder ph-<%= i % 3 %>"><span><%= label %></span></div>
+        <% }) %>
+      </div>
+      <p class="center muted small">Fotografie připravujeme.</p>
+    <% } %>
+  </div>
+</section>
+
+<div class="lightbox" hidden><button class="lightbox-close" aria-label="Zavřít">×</button><img alt=""></div>
+
+<%- include('partials/foot') %>

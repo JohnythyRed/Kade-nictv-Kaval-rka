@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Kontakt</p>
+    <h1>Kde nás najdete</h1>
+    <p class="lead">Pár kroků od tramvajové zastávky Kavalírka.</p>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container contact-grid">
+    <div>
+      <div class="contact-block">
+        <h3>Adresa</h3>
+        <p><%= salon.contact.street %><br><%= salon.contact.city %></p>
+        <a class="link-gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=<%= encodeURIComponent(salon.contact.mapQuery) %>">Navigovat →</a>
+      </div>
+      <div class="contact-block">
+        <h3>Telefon a e-mail</h3>
+        <p><a href="tel:<%= salon.contact.phoneHref %>"><%= salon.contact.phone %></a><br>
+          <a href="mailto:<%= salon.contact.email %>"><%= salon.contact.email %></a></p>
+      </div>
+      <div class="contact-block">
+        <h3>Otevírací doba</h3>
+        <%- include('partials/hours') %>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Napište nám</h2>
+      <% if (sent) { %>
+        <div class="alert alert-success">Děkujeme, zpráva byla odeslána. Ozveme se vám co nejdříve.</div>
+      <% } %>
+      <% if (errors.length) { %>
+        <div class="alert alert-error"><% errors.forEach((e) => { %><div><%= e %></div><% }) %></div>
+      <% } %>
+      <form method="post" action="/kontakt" class="form">
+        <label>Jméno a příjmení<input name="name" required maxlength="100" value="<%= values.name || '' %>" autocomplete="name"></label>
+        <div class="form-row">
+          <label>E-mail<input type="email" name="email" required maxlength="150" value="<%= values.email || '' %>" autocomplete="email"></label>
+          <label>Telefon <span class="optional">(nepovinné)</span><input type="tel" name="phone" maxlength="30" value="<%= values.phone || '' %>" autocomplete="tel"></label>
+        </div>
+        <label>Zpráva<textarea name="message" required rows="5" maxlength="3000"><%= values.message || '' %></textarea></label>
+        <label class="hp" aria-hidden="true">Web<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="btn btn-dark" type="submit">Odeslat zprávu</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="map">
+  <iframe title="Mapa – <%= salon.name %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+    src="https://www.google.com/maps?q=<%= encodeURIComponent(salon.contact.mapQuery) %>&output=embed"></iframe>
+</section>
+
+<%- include('partials/foot') %>

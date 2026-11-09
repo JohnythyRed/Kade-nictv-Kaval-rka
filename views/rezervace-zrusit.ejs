@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<section class="section section-light page-min">
+  <div class="container narrow">
+    <div class="card center">
+      <% if (done || b.status === 'cancelled') { %>
+        <h1>Rezervace je zrušena</h1>
+        <p class="lead">Termín <%= b.dateText %>, <%= b.timeText %> byl uvolněn.</p>
+        <a href="/rezervace" class="btn btn-dark">Vybrat nový termín</a>
+      <% } else { %>
+        <h1>Zrušení rezervace</h1>
+        <dl class="details">
+          <dt>Služba</dt><dd><%= b.service_name %></dd>
+          <dt>Termín</dt><dd><%= b.dateText %>, <%= b.timeText %></dd>
+        </dl>
+        <% if (canCancel) { %>
+          <form method="post">
+            <button class="btn btn-dark" type="submit">Ano, zrušit rezervaci</button>
+          </form>
+        <% } else { %>
+          <p class="lead">Online lze rezervaci zrušit nejpozději <%= salon.booking.cancelUntilHours %> hodin předem. Zavolejte nám prosím na <a href="tel:<%= salon.contact.phoneHref %>"><%= salon.contact.phone %></a>.</p>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('partials/foot') %>

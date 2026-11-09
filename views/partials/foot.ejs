@@ -1,0 +1,30 @@
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-logo">Kadeřnictví <em>Kavalírka</em></div>
+        <p class="muted"><%= salon.tagline %></p>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <p><%= salon.contact.street %><br><%= salon.contact.city %></p>
+        <p><a href="tel:<%= salon.contact.phoneHref %>"><%= salon.contact.phone %></a><br>
+          <a href="mailto:<%= salon.contact.email %>"><%= salon.contact.email %></a></p>
+      </div>
+      <div>
+        <h4>Otevírací doba</h4>
+        <%- include('hours') %>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <%= new Date().getFullYear() %> <%= salon.name %></span>
+      <span>
+        <% if (salon.contact.social.instagram) { %><a href="<%= salon.contact.social.instagram %>" target="_blank" rel="noopener">Instagram</a> · <% } %>
+        <% if (salon.contact.social.facebook) { %><a href="<%= salon.contact.social.facebook %>" target="_blank" rel="noopener">Facebook</a> · <% } %>
+        <a href="/rezervace">Online rezervace</a>
+      </span>
+    </div>
+  </footer>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>

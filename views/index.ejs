@@ -1,0 +1,87 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow">Praha 5 · Košíře</p>
+    <h1>Krása, která<br><em>vám sluší</em></h1>
+    <p class="lead">Dámské kadeřnictví s osobním přístupem. Střihy, barvení, melíry a společenské účesy – v klidu, bez spěchu a za férové ceny.</p>
+    <div class="hero-actions">
+      <a href="/rezervace" class="btn btn-gold">Rezervovat termín</a>
+      <a href="/sluzby" class="btn btn-ghost">Zobrazit ceník</a>
+    </div>
+    <a href="<%= salon.rating.url %>" target="_blank" rel="noopener" class="hero-rating">
+      <%- include('partials/stars', { n: salon.rating.value }) %>
+      <span><strong><%= salon.rating.value.toLocaleString('cs-CZ') %></strong> z 5 · <%= salon.rating.count %> recenzí na Google</span>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Proč k nám</p>
+      <h2>Péče, na kterou se těšíte</h2>
+    </div>
+    <div class="features">
+      <% salon.about.highlights.forEach((h, i) => { %>
+        <div class="feature">
+          <span class="feature-num">0<%= i + 1 %></span>
+          <h3><%= h.title %></h3>
+          <p><%= h.text %></p>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Služby</p>
+      <h2>Oblíbené služby</h2>
+    </div>
+    <div class="service-cards">
+      <% salon.serviceCategories.forEach((cat) => { %>
+        <div class="service-card">
+          <h3><%= cat.name %></h3>
+          <ul>
+            <% cat.services.slice(0, 3).forEach((s) => { %>
+              <li><span><%= s.name %></span><span class="dots"></span><span class="price"><%= formatPrice(s) %></span></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% }) %>
+    </div>
+    <div class="center"><a href="/sluzby" class="btn btn-dark">Kompletní ceník</a></div>
+  </div>
+</section>
+
+<% if (salon.reviews.length) { %>
+<section class="section">
+  <div class="container narrow center">
+    <p class="eyebrow">Co říkají zákaznice</p>
+    <% const r = salon.reviews[0]; %>
+    <blockquote class="big-quote">
+      <p>„<%= r.text %>“</p>
+      <footer><%- include('partials/stars', { n: r.stars }) %> <span><%= r.author %></span></footer>
+    </blockquote>
+    <a href="/o-nas#recenze" class="link-gold">Další recenze →</a>
+  </div>
+</section>
+<% } %>
+
+<section class="section cta">
+  <div class="container cta-inner">
+    <div>
+      <h2>Objednejte se online</h2>
+      <p>Vyberte si službu a volný termín – potvrzení vám přijde e-mailem.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="/rezervace" class="btn btn-gold">Rezervovat</a>
+      <a href="tel:<%= salon.contact.phoneHref %>" class="btn btn-ghost">Zavolat <%= salon.contact.phone %></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

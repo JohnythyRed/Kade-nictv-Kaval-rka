@@ -1,0 +1,28 @@
+{
+  "name": "kadernictvi-kavalirka",
+  "version": "1.0.0",
+  "description": "Web Kadeřnictví Kavalírka s online rezervacemi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning --watch server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JohnythyRed/Kade-nictv-Kaval-rka.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/JohnythyRed/Kade-nictv-Kaval-rka/issues"
+  },
+  "homepage": "https://github.com/JohnythyRed/Kade-nictv-Kaval-rka#readme",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "nodemailer": "^10.4.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}

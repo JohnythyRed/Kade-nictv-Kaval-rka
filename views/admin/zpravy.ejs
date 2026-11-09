@@ -1,0 +1,19 @@
+<%- include('_head') %>
+<div class="admin-toolbar">
+  <h1>Zprávy z kontaktního formuláře</h1>
+  <% if (messages.some((m) => !m.is_read)) { %>
+    <form method="post" action="/admin/zpravy/precteno"><button class="btn btn-sm btn-dark">Označit vše jako přečtené</button></form>
+  <% } %>
+</div>
+<% if (!messages.length) { %><p class="muted">Zatím žádné zprávy.</p><% } %>
+<% messages.forEach((m) => { %>
+  <article class="card message <%= m.is_read ? '' : 'unread' %>">
+    <header>
+      <strong><%= m.name %></strong>
+      <span class="muted small"><%= new Date(m.created_at.replace(' ', 'T') + 'Z').toLocaleString('cs-CZ', { timeZone: 'Europe/Prague' }) %></span>
+    </header>
+    <div class="small"><a href="mailto:<%= m.email %>"><%= m.email %></a><% if (m.phone) { %> · <a href="tel:<%= m.phone.replace(/\s/g, '') %>"><%= m.phone %></a><% } %></div>
+    <p class="pre"><%= m.message %></p>
+  </article>
+<% }) %>
+<%- include('_foot') %>

@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<section class="section section-light page-min">
+  <div class="container narrow">
+    <div class="card center">
+      <div class="check-icon" aria-hidden="true">✓</div>
+      <h1>Rezervace je potvrzena</h1>
+      <p class="lead">Děkujeme, <%= b.name %>. Těšíme se na vás!</p>
+      <dl class="details">
+        <dt>Služba</dt><dd><%= b.service_name %></dd>
+        <dt>Termín</dt><dd><%= b.dateText %>, <%= b.timeText %></dd>
+        <dt>Adresa</dt><dd><%= salon.contact.street %>, <%= salon.contact.city %></dd>
+      </dl>
+      <p class="muted">Potvrzení jsme poslali na <strong><%= b.email %></strong>. Najdete v něm i odkaz pro případné zrušení.</p>
+      <a href="/" class="btn btn-dark">Zpět na úvod</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/foot') %>

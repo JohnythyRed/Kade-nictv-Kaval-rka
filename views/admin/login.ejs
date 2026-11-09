@@ -1,0 +1,10 @@
+<%- include('_head', { loggedIn: false }) %>
+<div class="card login-card">
+  <h1>Přihlášení</h1>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <form method="post" action="/admin/prihlaseni" class="form">
+    <label>Heslo<input type="password" name="password" required autofocus autocomplete="current-password"></label>
+    <button class="btn btn-dark btn-block">Přihlásit</button>
+  </form>
+</div>
+<%- include('_foot') %>

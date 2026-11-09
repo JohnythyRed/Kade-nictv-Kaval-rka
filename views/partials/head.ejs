@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} | ${salon.name}` : `${salon.name} – ${salon.tagline}` %></title>
+  <meta name="description" content="<%= salon.name %> – dámské kadeřnictví v Praze 5 – Košířích. Střihy, barvení, melíry a společenské účesy. Rezervujte si termín online.">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <span class="logo-mark">K</span>
+        <span class="logo-text">Kadeřnictví<strong>Kavalírka</strong></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="main-nav" class="main-nav">
+        <% const links = [['/', 'Úvod'], ['/sluzby', 'Služby a ceník'], ['/galerie', 'Galerie'], ['/o-nas', 'O nás'], ['/kontakt', 'Kontakt']]; %>
+        <% links.forEach(([href, label]) => { %>
+          <a href="<%= href %>" class="<%= path === href ? 'active' : '' %>"><%= label %></a>
+        <% }) %>
+        <a href="/rezervace" class="btn btn-gold btn-sm">Rezervovat</a>
+      </nav>
+    </div>
+  </header>
+  <main>
