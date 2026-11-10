@@ -6,7 +6,10 @@ const db = require('../src/db');
 const booking = require('../src/booking');
 const mailer = require('../src/mailer');
 const t = require('../src/time');
-const { clean, isEmail, isPhone, rateLimit } = require('../src/helpers');
+const { clean, isEmail, isPhone, toArray, rateLimit } = require('../src/helpers');
+
+// Více zaškrtnutých služeb se spojí do jednoho klíče „id1,id2“.
+const serviceKey = (v) => toArray(Array.isArray(v) ? v : String(v || '').split(',')).map((x) => clean(x, 50)).filter(Boolean).join(',');
 
 const router = express.Router();
 const base = (req) => req.app.get('baseUrl');
@@ -87,7 +90,7 @@ const bookingPage = (res, data, status = 200) => res.status(status).render('reze
   errors: [], ...data,
 });
 
-router.get('/rezervace', (req, res) => bookingPage(res, { values: { serviceId: clean(req.query.sluzba, 50) } }));
+router.get('/rezervace', (req, res) => bookingPage(res, { values: { serviceId: serviceKey(req.query.sluzba) } }));
 
 router.get('/api/dny', (req, res) => {
   if (!booking.getService(req.query.sluzba)) return res.status(400).json({ error: 'Neznámá služba' });
@@ -102,7 +105,7 @@ router.get('/api/terminy', (req, res) => {
 
 router.post('/rezervace', rateLimit(10, 60 * 60 * 1000), async (req, res) => {
   const values = {
-    serviceId: clean(req.body.serviceId, 50),
+    serviceId: serviceKey(req.body.serviceId),
     date: clean(req.body.date, 10),
     time: clean(req.body.time, 5),
     name: clean(req.body.name, 100),

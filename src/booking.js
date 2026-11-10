@@ -3,7 +3,27 @@ const db = require('./db');
 const content = require('./content');
 const t = require('./time');
 
-const getService = (id) => content.allServices().find((s) => s.id === id);
+const MAX_COMBINED = 4;
+
+/**
+ * Vrátí službu podle id. Více služeb najednou (např. střih + barvení) se předává
+ * jako id oddělená čárkou – vrátí se jedna „složená“ služba se součtem délky a ceny.
+ */
+function getService(id) {
+  const all = content.allServices();
+  const ids = [...new Set(String(id || '').split(',').map((s) => s.trim()).filter(Boolean))];
+  if (!ids.length || ids.length > MAX_COMBINED) return null;
+  const parts = ids.map((i) => all.find((s) => s.id === i));
+  if (parts.some((p) => !p)) return null;
+  if (parts.length === 1) return parts[0];
+  return {
+    id: parts.map((p) => p.id).join(','),
+    name: parts.map((p) => p.name).join(' + '),
+    price: parts.reduce((sum, p) => sum + p.price, 0),
+    duration: parts.reduce((sum, p) => sum + p.duration, 0),
+    priceFrom: parts.some((p) => p.priceFrom),
+  };
+}
 const settings = () => content.get().booking;
 
 function isBlocked(date) {

@@ -35,7 +35,14 @@
   const pad = (n) => String(n).padStart(2, '0');
   const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
   const parse = (s) => s.split('-').map(Number);
-  const service = () => form.querySelector('input[name="serviceId"]:checked');
+  const MAX_SERVICES = 4;
+  const checked = () => [...form.querySelectorAll('input[name="serviceId"]:checked')];
+  const serviceKey = () => checked().map((i) => i.value).join(',');
+  const service = () => serviceKey() || null;
+  const nameOf = (i) => i.closest('.svc-option').querySelector('.svc-name').textContent;
+  const serviceNames = () => checked().map(nameOf).join(' + ');
+  const fmtDur = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+  let requestId = 0;
   const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
   const fromMin = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
   const isMobile = () => window.innerWidth < 900;
@@ -68,9 +75,8 @@
     if (!time || !slots.includes(time)) return;
     inputTime.value = time;
     drumTime.textContent = time;
-    drumRange.textContent = `do ${fromMin(toMin(time) + duration)} · ${duration} min`;
-    const name = service().closest('.svc-option').querySelector('.svc-name').textContent;
-    summary.textContent = `${name} · ${formatDate(inputDate.value)} v ${time}`;
+    drumRange.textContent = `do ${fromMin(toMin(time) + duration)} · ${fmtDur(duration)}`;
+    summary.textContent = `${serviceNames()} · ${formatDate(inputDate.value)} v ${time}`;
     summary.hidden = false;
     stepContact.disabled = false;
     setStage(3);
@@ -95,15 +101,26 @@
 
   // ---------- Kalendář ----------
   async function loadDays() {
-    const svc = service();
-    if (!svc) return;
+    const key = service();
+    const req = ++requestId;
+    resetDate();
+    if (!key) {
+      // Nic nevybráno – vrátit se na první krok
+      stepDate.disabled = true;
+      days = {};
+      calGrid.innerHTML = '';
+      calTitle.textContent = '';
+      hint.textContent = 'Nejdříve vyberte službu.';
+      setStage(0);
+      return;
+    }
     stepDate.disabled = false;
     setStage(1);
     hint.textContent = 'Načítám volné dny…';
-    resetDate();
     try {
-      const res = await fetch(`/api/dny?sluzba=${encodeURIComponent(svc.value)}`);
+      const res = await fetch(`/api/dny?sluzba=${encodeURIComponent(key)}`);
       const data = await res.json();
+      if (req !== requestId) return; // mezitím se výběr změnil
       days = data.days;
       today = data.today;
     } catch {
@@ -187,27 +204,61 @@
     setStage(2);
     drumEmpty.textContent = 'Načítám volné časy…';
     drumEmpty.hidden = false;
-    const res = await fetch(`/api/terminy?sluzba=${encodeURIComponent(service().value)}&datum=${date}`);
+    const req = requestId;
+    const res = await fetch(`/api/terminy?sluzba=${encodeURIComponent(serviceKey())}&datum=${date}`);
     const data = await res.json();
+    if (req !== requestId || inputDate.value !== date) return;
     slots = data.slots;
     duration = data.duration;
     showSlots();
     scrollTo($('step-time'));
   }
 
+  // ---------- Souhrn vybraných služeb ----------
+  const total = $('svc-total');
+  function updateTotal(note) {
+    const list = checked();
+    total.hidden = !list.length;
+    if (!list.length) return;
+    const dur = list.reduce((a, i) => a + Number(i.dataset.duration), 0);
+    const price = list.reduce((a, i) => a + Number(i.dataset.price), 0);
+    const from = list.some((i) => i.hasAttribute('data-price-from')) ? 'od ' : '';
+    total.innerHTML = '';
+    const names = document.createElement('span');
+    names.className = 'names';
+    names.innerHTML = `<strong>${list.length === 1 ? 'Vybraná služba' : `Vybrané služby (${list.length})`}:</strong> `;
+    names.append(note || list.map(nameOf).join(' + '));
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = `${fmtDur(dur)} · ${from}${price.toLocaleString('cs-CZ')} Kč`;
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'btn btn-gold btn-sm';
+    next.textContent = 'Vybrat termín ↓';
+    next.addEventListener('click', () => stepDate.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    total.append(names, meta, next);
+  }
+
   form.querySelectorAll('input[name="serviceId"]').forEach((r) => r.addEventListener('change', () => {
+    if (r.checked && checked().length > MAX_SERVICES) {
+      r.checked = false;
+      updateTotal(`Najednou lze vybrat nejvýše ${MAX_SERVICES} služby.`);
+      return;
+    }
     preselectDate = inputDate.value;
     preselectTime = inputTime.value;
+    updateTotal();
     loadDays();
-    scrollTo(stepDate);
   }));
 
   form.addEventListener('submit', (e) => {
-    if (!inputDate.value || !inputTime.value) {
+    if (!service() || !inputDate.value || !inputTime.value) {
       e.preventDefault();
-      alert('Vyberte prosím den a čas.');
+      hint.textContent = !service() ? 'Nejdříve vyberte službu.' : 'Vyberte prosím den a čas.';
+      (service() ? stepDate : $('step-service')).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
 
+  updateTotal();
   if (service()) loadDays();
 })();

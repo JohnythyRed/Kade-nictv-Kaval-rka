@@ -24,14 +24,16 @@
           data-date="<%= values.date || '' %>" data-time="<%= values.time || '' %>">
 
       <fieldset class="step" id="step-service">
-        <legend><span class="step-num">1</span> Vyberte službu</legend>
+        <legend><span class="step-num">1</span> Vyberte služby</legend>
+        <p class="muted small" style="margin-top:-12px">Můžete zaškrtnout více služeb najednou, třeba střih i barvení.</p>
+        <% const selected = String(values.serviceId || '').split(','); %>
         <% salon.serviceCategories.forEach((cat) => { %>
           <div class="svc-group">
             <h3><%= cat.name %></h3>
             <div class="svc-options">
               <% cat.services.forEach((s) => { %>
                 <label class="svc-option">
-                  <input type="radio" name="serviceId" value="<%= s.id %>" data-duration="<%= s.duration %>" <%= values.serviceId === s.id ? 'checked' : '' %> required>
+                  <input type="checkbox" name="serviceId" value="<%= s.id %>" data-duration="<%= s.duration %>" data-price="<%= s.price %>" <%= s.priceFrom ? 'data-price-from' : '' %> <%= selected.includes(s.id) ? 'checked' : '' %>>
                   <span class="svc-body">
                     <span>
                       <span class="svc-name"><%= s.name %></span>
@@ -44,6 +46,7 @@
             </div>
           </div>
         <% }) %>
+        <div class="svc-total" id="svc-total" aria-live="polite" hidden></div>
       </fieldset>
 
       <fieldset class="step" id="step-date" disabled>

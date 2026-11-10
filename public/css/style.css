@@ -781,3 +781,17 @@ html, body { overflow-x: clip; }
 .wk-times span:first-child { transform: none; }
 .vc-code { white-space: nowrap; }
 .vc-top { gap: 20px; }
+
+/* ---------- Výběr více služeb ---------- */
+.svc-check { border-radius: 3px; }
+.svc-check::after { width: 10px; height: 6px; border-radius: 0; background: none; border-left: 2px solid var(--gold-light); border-bottom: 2px solid var(--gold-light); transform: translateY(-1px) rotate(-45deg) scale(0); }
+.svc-option input:checked + .svc-body .svc-check { background: var(--gold-dark); }
+.svc-option input:checked + .svc-body .svc-check::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+.svc-total { position: sticky; bottom: 12px; z-index: 5; margin-top: 24px; padding: 16px 22px; background: var(--ink); color: var(--text-light); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; box-shadow: var(--shadow); animation: alert-in .5s var(--ease); }
+.svc-total strong { font-weight: 500; color: var(--gold-light); }
+.svc-total .names { min-width: 0; }
+.svc-total .meta { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 600px) {
+  .svc-total { font-size: .86rem; padding: 12px 16px; gap: 6px 12px; bottom: 8px; }
+  .svc-total .btn { padding: 10px 16px; margin-left: auto; }
+}
