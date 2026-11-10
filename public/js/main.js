@@ -10,7 +10,7 @@
     toggle.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));
-      document.body.classList.toggle('nav-open', open);
+      document.documentElement.classList.toggle('nav-open', open);
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) toggle.click(); });
   }

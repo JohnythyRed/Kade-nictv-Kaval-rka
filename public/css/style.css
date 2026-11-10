@@ -126,15 +126,23 @@ em { font-style: italic; }
 /* ---------- Hlavička ---------- */
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; background: var(--gold-grad); transform-origin: left; transform: scaleX(var(--progress, 0)); }
 .site-header, .admin-header {
-  position: sticky; top: 0; z-index: 50; view-transition-name: site-header;
-  background: rgba(18, 16, 13, .55); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  position: sticky; top: 0; z-index: 50;
   border-bottom: 1px solid transparent;
-  transition: background .5s, border-color .5s;
+  transition: border-color .5s;
 }
-.site-header.scrolled { background: rgba(18, 16, 13, .92); border-color: rgba(201, 166, 107, .14); }
+/* Rozostřené pozadí je na pseudo-elementu: backdrop-filter přímo na hlavičce
+   by z ní udělal „kontejner“ pro position: fixed a mobilní menu by se
+   neotevíralo přes celé okno, ale na začátku stránky. */
+.site-header::before, .admin-header::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(18, 16, 13, .55); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  transition: background .5s;
+}
+.site-header.scrolled { border-color: rgba(201, 166, 107, .14); }
+.site-header.scrolled::before { background: rgba(18, 16, 13, .92); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); transition: height .5s var(--ease); }
 .scrolled .header-inner { height: 68px; }
-.logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.logo { display: flex; align-items: center; gap: 14px; text-decoration: none; position: relative; z-index: 2; }
 .logo-mark {
   position: relative; width: 44px; height: 44px; border-radius: 50%;
   display: grid; place-items: center; font: italic 500 1.55rem/1 var(--serif); color: var(--gold);
@@ -182,7 +190,9 @@ em { font-style: italic; }
   .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
   .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; width: 0; }
   .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
-  body.nav-open { overflow: hidden; }
+  /* Zámek scrollování na html: na body by z něj (kvůli overflow-x: clip) udělal
+     vlastní posuvný kontejner a hlavička i menu by odskočily na začátek stránky. */
+  html.nav-open { overflow: hidden; }
 }
 
 /* ---------- Animace při scrollu ---------- */
